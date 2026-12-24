@@ -197,7 +197,7 @@ export function createGame() {
     prompt: null, waypoint: null,
     sfx: [], stats: { distance: 0, questsDone: 0, landmarks: 1, golems: 0, fish: 0 },
     fishing: { state: 'idle', biteAt: 0, x: 0, z: 0 },
-    fishInv: 0, mealUntil: 0,
+    fishInv: 0, mealUntil: 0, treasures: [],
     finished: false, saveTimer: 0, interactCooldown: 0,
   };
   for (const v of G.vehicles) v.y = v.kind === 'boat' ? WATER_Y : heightAt(v.x, v.z);
@@ -255,6 +255,13 @@ export function createGame() {
       homeX: spot.x + dx, homeZ: spot.z + dz, heading: rand() * 6.28,
       hp: 3, phase: rand() * 6, slamAt: 0, hurtAt: -9, respawnAt: 0, speed: 0,
     });
+  });
+  const treasureSpots = [
+    [-420, 430], [180, -180], [560, 180], [-180, -420],
+    [420, 560], [-560, -60], [60, 300], [680, -260],
+  ];
+  treasureSpots.forEach(([x, z], i) => {
+    G.treasures.push({ id: 'treasure-' + i, x, z, dugAt: -999, value: 40 + (i % 4) * 25 });
   });
   for (let flock = 0; flock < 3; flock++) {
     for (let i = 0; i < 7; i++) {
@@ -375,6 +382,11 @@ function nearestInteractable(G) {
   if (G.questIndex === 11 && dist2d(p.x, p.z, castle.x, castle.z + 58) < 40) {
     best = { kind: 'heart', label: 'F — Place the Atlas Heart' };
   }
+  if (!best && !p.inVehicle) {
+    const treasure = (G.treasures || []).find((t) =>
+      G.elapsed - t.dugAt > 240 && dist2d(p.x, p.z, t.x, t.z) < 20);
+    if (treasure) best = { kind: 'dig', treasure, label: 'F — Dig where the ground sparkles' };
+  }
   if (!best && !p.inVehicle && (G.fishInv || 0) > 0) {
     for (const id of ['camp', 'eldertree', 'lake', 'port']) {
       const spot = placeById(id);
@@ -401,6 +413,15 @@ export function interact(G) {
   if (!target) return;
   G.interactCooldown = 0.35;
   const q = G.questIndex, d = G.questData;
+  if (target.kind === 'dig') {
+    const t = target.treasure;
+    t.dugAt = G.elapsed;
+    G.coins += t.value;
+    G.sfx.push('quest');
+    burst(G, t.x, heightAt(t.x, t.z) + 5, t.z, [1,0.84,0.30], 52, 18);
+    banner(G, 'Buried treasure!', `+${t.value} coins · the Atlas sparkles elsewhere now`);
+    return;
+  }
   if (target.kind === 'cook') {
     G.fishInv -= 1;
     G.hearts = 5;

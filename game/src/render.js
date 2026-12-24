@@ -1049,6 +1049,60 @@ export function createRenderer(canvas) {
       ctx.stroke();
     });
   }
+  function drawSailingBoats(G) {
+    const routes = [
+      { cx: -330, cz: 560, r: 190, speed: 0.020, phase: 0.5, color: [0.92,0.44,0.34] },
+      { cx: -260, cz: 700, r: 150, speed: -0.016, phase: 2.8, color: [0.30,0.66,0.92] },
+      { cx: 300, cz: -60, r: 120, speed: 0.024, phase: 4.4, color: [0.98,0.76,0.32] },
+    ];
+    for (const route of routes) {
+      const t = elapsed * route.speed + route.phase;
+      const x = route.cx + Math.cos(t) * route.r;
+      const z = route.cz + Math.sin(t) * route.r;
+      const heading = t + (route.speed > 0 ? Math.PI / 2 : -Math.PI / 2);
+      drawBoat({ x, z, heading, color: route.color, driver: false }, G);
+      const sinH = Math.sin(heading), cosH = Math.cos(heading);
+      sphere(x + sinH * 7, WATER_Y + 13.5, z + cosH * 7, 1.5, 1.8, 1.5,
+        [1,0.74,0.32], { emissive: night > 0.2, seg: 7, rings: 5 });
+      if (night > 0.2) glowDisc(x + sinH * 7, WATER_Y + 13.5, z + cosH * 7, 11, [1,0.72,0.30], 0.45);
+      for (let i = 0; i < 4; i++) {
+        sphere(x - sinH * (9 + i * 5), WATER_Y + 0.6, z - cosH * (9 + i * 5),
+          2.2 + i * 1.3, 0.7, 3.2 + i * 1.6, [0.90,0.96,1], { seg: 7, rings: 4, alpha: 0.34 - i * 0.06 });
+      }
+    }
+  }
+  function drawNightMarket(G) {
+    const port = placeById('port');
+    const dusk = clamp(night + (G.timeOfDay > 16.8 && G.timeOfDay < 19.4 ? 0.7 : 0), 0, 1);
+    if (dusk < 0.25) return;
+    const cx = port.x, cz = port.z;
+    const cy = heightAt(cx, cz);
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * Math.PI * 2 + elapsed * 0.24;
+      const x = cx + Math.cos(a) * 21, z = cz + Math.sin(a) * 21;
+      const bounce = Math.abs(Math.sin(elapsed * 4.6 + i * 1.7)) * 1.5;
+      drawPerson({
+        x, z, y: heightAt(x, z) + bounce, heading: a + Math.PI / 2,
+        phase: elapsed * 9 + i, speed: 9, scale: 0.94 + (i % 3) * 0.09,
+        tunic: [[0.92,0.44,0.34], [0.30,0.66,0.92], [0.98,0.76,0.32], [0.52,0.82,0.48], [0.82,0.48,0.92]][i % 5],
+        skin: SKIN[i % SKIN.length], hair: [0.24,0.16,0.12], dress: i % 2 === 0,
+        detail: false,
+      });
+    }
+    for (let i = 0; i < 12; i++) {
+      const ph = (elapsed * 0.22 + i / 12) % 1;
+      const a = i * 2.4 + elapsed * 0.5;
+      const x = cx + Math.cos(a) * (10 + ph * 18);
+      const z = cz + Math.sin(a) * (10 + ph * 18);
+      const p = project([x, cy + 12 + ph * 26, z]);
+      if (!p) continue;
+      ctx.font = `900 ${Math.round(15 + ph * 13)}px Georgia, serif`;
+      ctx.fillStyle = css([1,0.84,0.42], 0.85 * (1 - ph) * dusk);
+      ctx.textAlign = 'center';
+      ctx.fillText(i % 2 ? '♪' : '♫', p[0], p[1]);
+    }
+    glowDisc(cx, cy + 15, cz, 58, [1,0.72,0.32], 0.30 * dusk);
+  }
   function drawBalloons(G) {
     const cols = [[[0.92,0.36,0.32], [0.98,0.86,0.60]], [[0.30,0.62,0.92], [0.94,0.96,0.98]], [[0.66,0.42,0.92], [0.98,0.72,0.36]]];
     for (let i = 0; i < 3; i++) {
@@ -1057,7 +1111,7 @@ export function createRenderer(canvas) {
       const y = 265 + i * 38 + Math.sin(elapsed * 0.4 + i * 2) * 12;
       for (let seg = 0; seg < 6; seg++) {
         sphere(x, y, z, 24 - Math.abs(seg - 2.5) * 3.4, 27 - Math.abs(seg - 2.5) * 3.2, 24 - Math.abs(seg - 2.5) * 3.4,
-          cols[i][seg % 2], { seg: 9, rings: 6 });
+          cols[i][seg % 2], { seg: 7, rings: 5 });
       }
       cone(x, y - 34, z, 9, 15, 7, cols[i][0]);
       box(x, y - 47, z, 11, 8, 11, t, [0.56,0.40,0.26]);
@@ -1263,6 +1317,8 @@ export function createRenderer(canvas) {
     drawAirship(G);
     drawAuroraRainbow(G);
     drawBalloons(G);
+    drawSailingBoats(G);
+    drawNightMarket(G);
     drawSkyIsland(G);
     drawDragon(G);
     drawTownLife(G);
@@ -1366,6 +1422,22 @@ export function createRenderer(canvas) {
       if (!v.driver && dist2d(v.x, v.z, G.player.x, G.player.z) < 26) {
         const p = project([v.x, v.y + 15, v.z]);
         if (p) labels.push({ text: v.kind === 'cart' ? '⛵ sail-cart' : v.kind === 'horse' ? '🐴 horse' : '⛵ skiff', x: p[0], y: p[1], depth: p[2], small: true });
+      }
+    }
+    for (const t of G.treasures || []) {
+      if (G.elapsed - t.dugAt <= 240) continue;
+      if (dist2d(t.x, t.z, cam.x, cam.z) > 700) continue;
+      const ty = heightAt(t.x, t.z);
+      for (let i = 0; i < 6; i++) {
+        const ph = (elapsed * 0.7 + i / 6) % 1;
+        sphere(t.x + Math.sin(i * 4.2 + elapsed) * 3.4, ty + 1 + ph * 11,
+          t.z + Math.cos(i * 3.1 + elapsed) * 3.4,
+          0.75, 0.75, 0.75, [1,0.86,0.36], { emissive: true, seg: 6, rings: 4, alpha: 0.9 - ph * 0.6 });
+      }
+      glowDisc(t.x, ty + 3.5, t.z, 10, [1,0.84,0.36], 0.42);
+      if (dist2d(t.x, t.z, G.player.x, G.player.z) < 130) {
+        const p = project([t.x, ty + 15, t.z]);
+        if (p) labels.push({ text: '✨ buried treasure', x: p[0], y: p[1], depth: p[2], small: true });
       }
     }
     if (G.fishing && G.fishing.state !== 'idle' && !G.player.inVehicle) {
