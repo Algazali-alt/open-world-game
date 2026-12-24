@@ -218,7 +218,14 @@ export function groundColor(x, z, h, triSeed) {
   } else if (biome === 'crystal') {
     if (grain > 0.88) c = [0.78,0.62,0.98];
   }
-  const v = 0.90 + hash2(triSeed, triSeed * 7 + 1) * 0.20;
+  // shoreline foam band + wet sand darkening
+  if (h > WATER_Y - 1.2 && h < WATER_Y + 2.6 && biome !== 'shallows') {
+    const foam = 0.5 + 0.5 * Math.sin(x * 0.9 + z * 0.7);
+    c = [lerp(c[0], 0.97, 0.55 * foam), lerp(c[1], 0.98, 0.55 * foam), lerp(c[2], 0.96, 0.55 * foam)];
+  }
+  if (biome === 'forest' && grain > 0.80) c = [0.20,0.52,0.34];
+  if (biome === 'grass' && patch > 0.86) c = [0.72,0.84,0.40];
+  const v = 0.88 + hash2(triSeed, triSeed * 7 + 1) * 0.24;
   return [clamp(c[0] * v, 0, 1), clamp(c[1] * v, 0, 1), clamp(c[2] * v, 0, 1)];
 }
 

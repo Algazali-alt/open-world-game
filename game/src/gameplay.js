@@ -954,6 +954,16 @@ export function updateGame(G, dt, input) {
       G.sfx.push('quest');
     }
   }
+  // Daily commission: rotating bounty by day of year
+  {
+    const day = Math.floor(G.elapsed / 480) + 1;
+    if (G.commissionDay !== day) {
+      G.commissionDay = day;
+      const kinds = ['Catch 3 fish', 'Defeat 2 golems', 'Fly 2 sky rings', 'Dig 1 treasure'];
+      G.commission = kinds[day % kinds.length];
+      banner(G, '📜 Daily commission', G.commission + ' · reward 120 coins');
+    }
+  }
   // Achievement rewards chain: 4 achievements grant a permanent lantern
   // companion light; 8 grant the Sovereign title and a coin fountain.
   if (G.achievements.size >= 4 && !G.lanternCompanion) {
