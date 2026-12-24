@@ -73,13 +73,17 @@ function stageShot(name) {
     const mayor = G.npcs.find((n) => n.id === 'mayor');
     mayor.x = 171; mayor.z = 656; mayor.heading = 0.18;
     const horse = G.vehicles.find((v) => v.kind === 'horse');
-    horse.x = 150; horse.z = 642; horse.heading = -2.95;
+    horse.x = 180; horse.z = 664; horse.heading = -1.95;
     horse.y = heightAt(horse.x, horse.z) + 0.4;
+    horse.driver = true;
+    G.player.inVehicle = horse;
+    G.player.x = horse.x; G.player.z = horse.z;
+    G.player.y = horse.y + 6.2;
     const golem = G.golems[0];
     golem.x = 142; golem.z = 598; golem.heading = 2.4; golem.hp = 2;
     G.fox.x = 196; G.fox.z = 640; G.fox.heading = -2.2;
     G.foxFrozen = true;
-    G.camera = { yaw: -2.52, pitch: 0.10, dist: 29 };
+    G.camera = { yaw: -2.52, pitch: 0.17, dist: 42 };
     refreshObjective(G);
   } else if (name === 'map') {
     G.timeOfDay = 10.2;

@@ -1036,6 +1036,21 @@ export function createRenderer(canvas) {
       ctx.fillStyle = grad;
       ctx.fillRect(0, y - 34, W, 68);
     }
+    for (let i = 0; i < 42; i++) {
+      const drift = (elapsed * (7 + (i % 5)) + i * 47) % 340;
+      const fx = G.player.x - 170 + drift;
+      const fz = G.player.z - 150 + ((i * 83) % 300) + Math.sin(elapsed * 1.7 + i * 2.9) * 9;
+      const fy = heightAt(fx, fz) + 4 + ((i * 29) % 17) + Math.sin(elapsed * 2.3 + i) * 2.4;
+      const p = project([fx, fy, fz]);
+      if (!p) continue;
+      const firefly = night > 0.35;
+      ctx.beginPath();
+      ctx.arc(p[0], p[1], firefly ? 2.6 : 3.1, 0, Math.PI * 2);
+      ctx.fillStyle = firefly
+        ? css([1,0.88,0.42], 0.55 + Math.sin(elapsed * 3.4 + i * 4) * 0.4)
+        : css([0.99,0.78,0.86], 0.72);
+      ctx.fill();
+    }
     const px = G.player.x, pz = G.player.z;
     const cell = 17;
     for (let gx = -6; gx <= 6; gx++) for (let gz = -6; gz <= 6; gz++) {
@@ -1269,13 +1284,13 @@ export function createRenderer(canvas) {
   }
   function drawDragon(G) {
     const castle = placeById('castle');
-    const t = elapsed * 0.042 + 1.85;
-    const x = Math.cos(t) * 330, z = 60 + Math.sin(t) * 330;
-    const y = 178 + Math.sin(elapsed * 0.5) * 15;
+    const t = elapsed * 0.036 - 0.86;
+    const x = castle.x + Math.cos(t) * 245, z = castle.z + Math.sin(t) * 245;
+    const y = 168 + Math.sin(elapsed * 0.5) * 15;
     const heading = t + Math.PI / 2;
     const sinH = Math.sin(heading), cosH = Math.cos(heading);
     const F = [sinH, cosH], R = [cosH, -sinH];
-    const DS = 1.7;
+    const DS = 3.1;
     const P = (r, up, f) => [x + (R[0] * r + F[0] * f) * DS, y + up * DS, z + (R[1] * r + F[1] * f) * DS];
     const body = mix([0.20,0.16,0.34], sky.horizon, 0.22);
     for (let i = 0; i < 7; i++) {
