@@ -954,6 +954,18 @@ export function updateGame(G, dt, input) {
       G.sfx.push('quest');
     }
   }
+  // Unicorn blessing: riding the unicorn through Crystal Grove at
+  // night charges ultimate and heals
+  if (p.inVehicle && p.inVehicle.kind === 'unicorn' &&
+      dist2d(p.x, p.z, -420, -180) < 180 &&
+      (G.timeOfDay > 19 || G.timeOfDay < 5) &&
+      (!G.unicornBlessAt || G.elapsed > G.unicornBlessAt)) {
+    G.unicornBlessAt = G.elapsed + 60;
+    G.ultMeter = clamp((G.ultMeter || 0) + 0.35, 0, 1);
+    G.hearts = Math.min(5, G.hearts + 1);
+    banner(G, '🦄 Crystal blessing', 'Ultimate charged · heart restored');
+    burst(G, p.x, p.y + 8, p.z, [0.78,0.62,0.98], 40, 14);
+  }
   // Griffin taming: bond levels unlock stronger flight
   if (p.inVehicle && p.inVehicle.kind === 'griffin') {
     const bond = G.griffinBond || 0;
