@@ -50,6 +50,11 @@ assets — every polygon, note and name is produced by the code in `game/src/`:
   and half-price stamina for 150 seconds.
 - **Pip the fox** — a small companion trots at your heel everywhere on foot,
   tail wagging, and waits when you take a cart, horse or skiff.
+- **Living island events** — Mount Cindervault erupts in lava fountains
+  every ninety seconds, a whale breaches and spouts in the bay, and rain
+  storms crack with lightning.
+- **Archery** — five ring targets stand at the farm, castle, port and
+  lake road; loose an arrow with J and bullseyes pay 15 coins.
 - **Buried treasure** — eight sparkle-marked dig sites hide coin caches;
   dig with F, and the sparkle returns after a few minutes.
 - **Night market** — at dusk the Port Aurelia plaza fills with dancing

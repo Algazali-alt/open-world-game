@@ -1049,6 +1049,71 @@ export function createRenderer(canvas) {
       ctx.stroke();
     });
   }
+  function drawEruptionWhale(G) {
+    const volcano = placeById('volcano');
+    const vy = heightAt(volcano.x, volcano.z);
+    const cycle = (elapsed % 90) / 90;
+    const erupting = cycle < 0.22 ? Math.sin((cycle / 0.22) * Math.PI) : 0;
+    if (erupting > 0.03) {
+      for (let i = 0; i < 26; i++) {
+        const ph = (elapsed * 0.55 + i / 26) % 1;
+        const spread = ph * 46;
+        sphere(volcano.x + Math.sin(i * 7.3) * spread, vy + 8 + ph * 150 * erupting,
+          volcano.z + Math.cos(i * 5.1) * spread,
+          4 + ph * 15, 4 + ph * 13, 4 + ph * 15,
+          ph < 0.4 ? [1,0.52,0.20] : [0.42,0.40,0.44],
+          { seg: 6, rings: 4, alpha: (0.85 - ph * 0.55) * erupting, emissive: ph < 0.4 });
+      }
+      glowDisc(volcano.x, vy + 26, volcano.z, 90, [1,0.52,0.18], 0.55 * erupting);
+      const p = project([volcano.x, vy + 175, volcano.z]);
+      if (p && p[2] < 1700) labels.push({ text: '🌋 Cindervault erupts', x: p[0], y: p[1], depth: p[2], small: true });
+    }
+    const wt = elapsed * 0.045;
+    const wx = -430 + Math.cos(wt) * 130, wz = 640 + Math.sin(wt) * 110;
+    const breach = Math.max(0, Math.sin(elapsed * 0.42));
+    const wy = WATER_Y - 4 + breach * breach * 17;
+    const heading = wt + Math.PI / 2;
+    const sinH = Math.sin(heading), cosH = Math.cos(heading);
+    const F = [sinH, cosH], R = [cosH, -sinH];
+    const P = (r, up, f) => [wx + R[0] * r + F[0] * f, wy + up, wz + R[1] * r + F[1] * f];
+    const whale = [0.30,0.44,0.62];
+    sphere(wx, wy + 4, wz, 9.5, 8, 30, whale, { seg: 10, rings: 6 });
+    sphere(...P(0, 1.5, 8), 8.2, 6, 20, [0.88,0.92,0.96], { seg: 9, rings: 5 });
+    for (const side of [-1,1]) {
+      pushPoly([P(side * 7, 3, 10), P(side * 24, -2 + breach * 6, 2), P(side * 8, 0, -4)], whale, { alpha: 0.97 });
+      sphere(...P(side * 6.4, 7, 24), 1.1, 1.1, 1.1, [0.08,0.10,0.16], { seg: 6, rings: 4 });
+    }
+    pushPoly([P(0, 5, -28), P(-17, 12 + breach * 7, -44), P(0, 8, -40), P(17, 12 + breach * 7, -44)], whale, { alpha: 0.97 });
+    if (breach > 0.72) {
+      for (let i = 0; i < 9; i++) {
+        const ph = (elapsed * 1.4 + i / 9) % 1;
+        sphere(wx + Math.sin(i * 6) * 5, wy + 13 + ph * 17, wz + Math.cos(i * 4) * 5,
+          1.6 + ph * 3.4, 2.2 + ph * 3, 1.6 + ph * 3.4, [0.92,0.97,1],
+          { seg: 6, rings: 4, alpha: 0.75 - ph * 0.55 });
+      }
+    }
+    const wp = project([wx, wy + 30, wz]);
+    if (wp && wp[2] < 1500) labels.push({ text: '🐋 bay whale', x: wp[0], y: wp[1], depth: wp[2], small: true });
+    if (G.weather === 'rain') {
+      const flashCycle = elapsed % 7.3;
+      if (flashCycle < 0.16) {
+        ctx.fillStyle = `rgba(235,242,255,${0.34 * (1 - flashCycle / 0.16)})`;
+        ctx.fillRect(0, 0, W, H);
+        const bx = W * (0.22 + hash2(Math.floor(elapsed / 7.3), 9) * 0.56);
+        ctx.strokeStyle = 'rgba(255,252,220,0.95)';
+        ctx.lineWidth = 3.4;
+        ctx.beginPath();
+        let lx = bx, ly = 0;
+        ctx.moveTo(lx, ly);
+        for (let i = 0; i < 7; i++) {
+          lx += (hash2(i, Math.floor(elapsed / 7.3)) - 0.5) * 90;
+          ly += H * 0.075;
+          ctx.lineTo(lx, ly);
+        }
+        ctx.stroke();
+      }
+    }
+  }
   function drawSailingBoats(G) {
     const routes = [
       { cx: -330, cz: 560, r: 190, speed: 0.020, phase: 0.5, color: [0.92,0.44,0.34] },
@@ -1319,6 +1384,7 @@ export function createRenderer(canvas) {
     drawBalloons(G);
     drawSailingBoats(G);
     drawNightMarket(G);
+    drawEruptionWhale(G);
     drawSkyIsland(G);
     drawDragon(G);
     drawTownLife(G);
@@ -1423,6 +1489,27 @@ export function createRenderer(canvas) {
         const p = project([v.x, v.y + 15, v.z]);
         if (p) labels.push({ text: v.kind === 'cart' ? '⛵ sail-cart' : v.kind === 'horse' ? '🐴 horse' : '⛵ skiff', x: p[0], y: p[1], depth: p[2], small: true });
       }
+    }
+    for (const target of G.targets || []) {
+      if (dist2d(target.x, target.z, cam.x, cam.z) > 700) continue;
+      const ty = heightAt(target.x, target.z);
+      beam([target.x, ty, target.z], [target.x, ty + 7, target.z], 0.8, [0.48,0.34,0.20]);
+      const rings = [[5.6, [0.96,0.94,0.90]], [4.2, [0.92,0.36,0.30]], [2.8, [0.96,0.94,0.90]], [1.5, [0.98,0.80,0.28]]];
+      rings.forEach(([r, col], i) => {
+        sphere(target.x, ty + 7, target.z + i * 0.34, r, r, 0.55,
+          G.elapsed - target.hitAt < 0.5 && i === 3 ? [1,0.55,0.20] : col,
+          { seg: 14, rings: 8, emissive: G.elapsed - target.hitAt < 0.5 });
+      });
+      if (dist2d(target.x, target.z, G.player.x, G.player.z) < 150) {
+        const p = project([target.x, ty + 16, target.z]);
+        if (p) labels.push({ text: '🎯 archery target', x: p[0], y: p[1], depth: p[2], small: true });
+      }
+    }
+    for (const arrow of G.arrows || []) {
+      const len = Math.hypot(arrow.vx, arrow.vz) || 1;
+      beam([arrow.x, arrow.y, arrow.z],
+        [arrow.x - (arrow.vx / len) * 5, arrow.y + 0.7, arrow.z - (arrow.vz / len) * 5],
+        0.34, [0.92,0.86,0.70], { emissive: true });
     }
     for (const t of G.treasures || []) {
       if (G.elapsed - t.dugAt <= 240) continue;

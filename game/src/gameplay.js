@@ -197,7 +197,12 @@ export function createGame() {
     prompt: null, waypoint: null,
     sfx: [], stats: { distance: 0, questsDone: 0, landmarks: 1, golems: 0, fish: 0 },
     fishing: { state: 'idle', biteAt: 0, x: 0, z: 0 },
-    fishInv: 0, mealUntil: 0, treasures: [],
+    fishInv: 0, mealUntil: 0, treasures: [], arrows: [],
+    targets: [
+      { x: 300, z: 470, hitAt: -99 }, { x: 340, z: 430, hitAt: -99 },
+      { x: 90, z: -330, hitAt: -99 }, { x: -140, z: 470, hitAt: -99 },
+      { x: 470, z: 250, hitAt: -99 },
+    ],
     finished: false, saveTimer: 0, interactCooldown: 0,
   };
   for (const v of G.vehicles) v.y = v.kind === 'boat' ? WATER_Y : heightAt(v.x, v.z);
@@ -728,6 +733,11 @@ export function attack(G) {
   G.attackCooldown = 0.45;
   p.swingAt = G.elapsed;
   G.sfx.push('swing');
+  G.arrows = G.arrows || [];
+  G.arrows.push({
+    x: p.x + Math.sin(p.heading) * 3, y: p.y + 5.8, z: p.z + Math.cos(p.heading) * 3,
+    vx: Math.sin(p.heading) * 95, vy: 7, vz: Math.cos(p.heading) * 95, life: 1.6,
+  });
   const fx = Math.sin(p.heading), fz = Math.cos(p.heading);
   for (let i = 0; i < 7; i++) {
     const a = p.heading - 0.9 + i * 0.3;
@@ -957,6 +967,26 @@ export function updateGame(G, dt, input) {
 
   updateNpcs(G, dt);
   updateGolems(G, dt);
+  for (let i = (G.arrows || []).length - 1; i >= 0; i--) {
+    const arrow = G.arrows[i];
+    arrow.life -= dt;
+    arrow.vy -= 26 * dt;
+    arrow.x += arrow.vx * dt; arrow.y += arrow.vy * dt; arrow.z += arrow.vz * dt;
+    let consumed = arrow.life <= 0 || arrow.y < heightAt(arrow.x, arrow.z);
+    for (const target of G.targets || []) {
+      const ty = heightAt(target.x, target.z) + 7;
+      if (dist2d(arrow.x, arrow.z, target.x, target.z) < 5.5 && Math.abs(arrow.y - ty) < 6) {
+        target.hitAt = G.elapsed;
+        G.coins += 15;
+        G.sfx.push('checkpoint');
+        burst(G, target.x, ty, target.z, [1,0.84,0.36], 26, 12);
+        toast(G, 'Bullseye!', '+15 coins · the range master nods', 2.2);
+        consumed = true;
+        break;
+      }
+    }
+    if (consumed) G.arrows.splice(i, 1);
+  }
   updateFox(G, dt);
   if (G.fishing && G.fishing.state === 'cast' && G.elapsed >= G.fishing.biteAt) {
     G.fishing.state = 'bite';
