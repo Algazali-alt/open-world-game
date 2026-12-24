@@ -425,9 +425,10 @@ function nearestInteractable(G) {
 export function interact(G) {
   const p0 = G.player;
   if (dist2d(p0.x, p0.z, 180, 664) < 60 && (G.fishInv || 0) > 0 && !p0.inVehicle) {
-    const earned = G.fishInv * 18;
+    const demand = (G.timeOfDay > 17.5 && G.timeOfDay < 21.5) ? 26 : 14;
+    const earned = G.fishInv * demand;
     G.coins += earned;
-    banner(G, '🐟 Market sale', `Sold ${G.fishInv} fish · +${earned} coins`);
+    banner(G, '🐟 Market sale', `Sold ${G.fishInv} fish at ${demand}/fish${demand > 20 ? ' (dinner rush!)' : ''} · +${earned} coins`);
     G.fishInv = 0;
     G.sfx.push('quest');
     return;
@@ -921,6 +922,19 @@ export function updateGame(G, dt, input) {
     if (dist2d(p.x, p.z, castle.x, castle.z) < 420) {
       banner(G, 'VEYRATH ROARS', 'The three crowns turn toward you — arrows ready (J)');
       G.sfx.push('quest');
+    }
+  }
+  // Caravan escort: riding near the festival caravan earns guard pay
+  if (G.caravan && G.caravan.carts && G.caravan.carts[0]) {
+    const lead = G.caravan.carts[0];
+    if (dist2d(p.x, p.z, lead.x, lead.z) < 70) {
+      G.escortTime = (G.escortTime || 0) + dt;
+      if (G.escortTime > 30) {
+        G.escortTime = 0;
+        G.coins += 35;
+        banner(G, '🎪 Caravan guard', 'Escort pay +35 coins');
+        G.sfx.push('quest');
+      }
     }
   }
   // Living market: sell fish at Port Aurelia plaza for bonus coins
