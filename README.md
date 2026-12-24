@@ -37,6 +37,10 @@ assets — every polygon, note and name is produced by the code in `game/src/`:
   gather crystal blooms and ember stones, ring the summit bell, relight the
   lighthouse, and place the Atlas Heart. A gold route ribbon follows the
   road network to your objective; the Atlas map (M) and minimap track it all.
+- **Ultimate: Atlas Sovereign** — charge the crown meter with quests,
+  combat and sky rings, then press Q to transform for 18 seconds:
+  white-gold cloak, teal-gold aura, three floating crown orbs, a spectral
+  chimera arm, flight without the griffin, and an opening shockwave.
 - **Sky rings** — six rotating rings over the bay, castle and sky island;
   fly through on griffin or glider for coins and a griffin boost. Lantern
   light streaks reflect on the bay and lake at dusk.

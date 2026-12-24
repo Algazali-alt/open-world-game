@@ -317,6 +317,16 @@ function drawStatus(ctx, G, W, H) {
   ctx.fillStyle = 'rgba(255,246,224,0.85)';
   ctx.textAlign = 'left';
   ctx.fillText(G.player.inVehicle ? `SPEED ${Math.round(Math.abs(G.player.inVehicle.speed) * 1.6)}` : 'STAMINA', x + 6, y + 14);
+  const ultFrac = G.ultActive ? Math.max(0, (G.ultUntil - G.elapsed) / 18) : (G.ultMeter || 0);
+  ctx.fillStyle = 'rgba(255,255,255,0.16)';
+  ctx.beginPath(); ctx.roundRect(x + 4, y + 33, 186, 8, 5); ctx.fill();
+  const ultGrad = ctx.createLinearGradient(x, 0, x + 186, 0);
+  ultGrad.addColorStop(0, '#2ee6c8'); ultGrad.addColorStop(1, '#ffd34d');
+  ctx.fillStyle = ultGrad;
+  ctx.beginPath(); ctx.roundRect(x + 4, y + 33, 186 * Math.min(1, ultFrac), 8, 5); ctx.fill();
+  ctx.font = '800 10.5px "Trebuchet MS", sans-serif';
+  ctx.fillStyle = G.ultActive ? '#ffe9a8' : (G.ultMeter || 0) >= 1 ? '#7dffd8' : 'rgba(234,246,255,0.75)';
+  ctx.fillText(G.ultActive ? '👑 ATLAS SOVEREIGN' : (G.ultMeter || 0) >= 1 ? '👑 ULTIMATE READY — Q' : '👑 ULTIMATE', x + 6, y + 31);
 
   const pills = [
     [`🪙 ${G.coins}`, '#ffd34d'],

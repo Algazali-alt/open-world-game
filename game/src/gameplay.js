@@ -192,7 +192,7 @@ export function createGame() {
     birds: [],
     particles: [],
     collectibles: [],
-    coins: 0, shards: 0,
+    coins: 0, shards: 0, ultMeter: 0.35, ultUntil: 0,
     hearts: 5, stamina: 1,
     questIndex: 0, questData: {},
     objective: null, routePoints: [], routeTimer: 0,
@@ -737,6 +737,28 @@ function angleLerp(a, b, t) {
   return a + d * t;
 }
 
+export function activateUltimate(G) {
+  if (G.elapsed < (G.ultUntil || 0)) return false;
+  if ((G.ultMeter || 0) < 1) {
+    toast(G, 'Ultimate not ready', 'Quest, fight golems and fly sky rings to charge it', 2.4);
+    return false;
+  }
+  G.ultMeter = 0;
+  G.ultUntil = G.elapsed + 18;
+  G.sfx.push('quest');
+  const p = G.player;
+  burst(G, p.x, p.y + 6, p.z, [0.35,0.98,0.86], 70, 22);
+  burst(G, p.x, p.y + 6, p.z, [1,0.82,0.40], 50, 18);
+  for (const golem of G.golems || []) {
+    if (golem.hp > 0 && dist2d(p.x, p.z, golem.x, golem.z) < 85) {
+      golem.hp -= 2;
+      golem.hurtAt = G.elapsed;
+      if (golem.hp <= 0) { G.coins += 25; G.stats.golems = (G.stats.golems || 0) + 1; golem.respawnAt = G.elapsed + 100; }
+    }
+  }
+  banner(G, 'ATLAS SOVEREIGN', 'Ultimate form · hold Space to fly · 18 seconds');
+  return true;
+}
 export function attack(G) {
   const p = G.player;
   if (G.attackCooldown > 0 || p.inVehicle || p.swimming) return;
@@ -862,6 +884,19 @@ export function updateGame(G, dt, input) {
 
   const p = G.player;
   const groundHere = heightAt(p.x, p.z);
+  G.ultActive = G.elapsed < (G.ultUntil || 0);
+  if (G.ultActive && !p.inVehicle) {
+    if (input.jump) p.vy = Math.min(p.vy + 52 * dt, 30);
+    p.y += Math.max(p.vy, 0) * dt;
+    if (Math.random() < dt * 24) {
+      G.particles.push({
+        x: p.x + (Math.random() - 0.5) * 7, y: p.y + Math.random() * 8, z: p.z + (Math.random() - 0.5) * 7,
+        vx: 0, vy: 6, vz: 0, life: 0.8, maxLife: 0.8, size: 1.3,
+        color: Math.random() < 0.5 ? [0.35,0.98,0.86] : [1,0.82,0.40],
+        gravity: -2, alpha: 0.9,
+      });
+    }
+  }
   // Veyrath sky events rotate every 60s: aurora freeze, storm updraft, rune gate
   const skyPhase = Math.floor(G.elapsed / 60) % 3;
   if (G.skyPhase !== skyPhase && G.elapsed > 5) {
@@ -892,6 +927,7 @@ export function updateGame(G, dt, input) {
       if (dist2d(p.x, p.z, ring.x, ring.z) < 24 && Math.abs(p.y - ring.y) < 24) {
         ring.hitAt = G.elapsed;
         G.coins += 20;
+        G.ultMeter = clamp((G.ultMeter || 0) + 0.16, 0, 1);
         G.sfx.push('checkpoint');
         if (p.inVehicle && p.inVehicle.kind === 'griffin') p.inVehicle.speed = Math.min(p.inVehicle.speed + 26, 110);
         burst(G, ring.x, ring.y, ring.z, [0.52,0.94,0.86], 44, 16);
@@ -1026,6 +1062,7 @@ export function updateGame(G, dt, input) {
         G.coins += 30;
         G.sfx.push('quest');
         burst(G, head.x, head.y, head.z, [1,0.84,0.36], 40, 16);
+        G.ultMeter = clamp((G.ultMeter || 0) + 0.25, 0, 1);
         banner(G, 'Veyrath recoils!', `The ${head.kind} crown cracks · +30 coins`);
         consumed = true;
         break;

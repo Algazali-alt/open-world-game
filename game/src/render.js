@@ -1844,11 +1844,34 @@ export function createRenderer(canvas) {
     }
     if (!G.player.inVehicle) {
       shadowBlob(G.player.x, G.player.z, 3.3, Math.max(heightAt(G.player.x, G.player.z), WATER_Y));
+      const ult = G.ultActive;
       drawPerson({
-        ...G.playerLook, x: G.player.x, z: G.player.z, y: G.player.y,
+        ...G.playerLook,
+        ...(ult ? { tunic: [0.96,0.93,0.86], scarf: [1,0.82,0.40], scale: 1.38 } : {}),
+        x: G.player.x, z: G.player.z, y: G.player.y,
         heading: G.player.heading, phase: G.player.phase, speed: G.player.speed,
         gliding: G.player.gliding, swingAt: G.player.swingAt,
       });
+      if (ult) {
+        const px = G.player.x, py = G.player.y, pz = G.player.z;
+        glowDisc(px, py + 8, pz, 26, [0.35,0.98,0.86], 0.42);
+        glowDisc(px, py + 8, pz, 15, [1,0.82,0.40], 0.40);
+        [[1,0.82,0.40], [0.35,0.98,0.86], [0.62,0.78,1]].forEach((col, i) => {
+          const a = elapsed * 2.6 + (i / 3) * Math.PI * 2;
+          const ox = px + Math.cos(a) * 7.5, oz = pz + Math.sin(a) * 7.5;
+          sphere(ox, py + 13.5 + Math.sin(elapsed * 3.4 + i * 2.1) * 1.2, oz,
+            1.7, 1.7, 1.7, col, { emissive: true, seg: 8, rings: 5 });
+          glowDisc(ox, py + 13.5, oz, 6, col, 0.55);
+        });
+        const hx = px + Math.sin(G.player.heading - 0.9) * 5;
+        const hz = pz + Math.cos(G.player.heading - 0.9) * 5;
+        sphere(hx, py + 7.5, hz, 3.6, 4.2, 3.6, [0.35,0.98,0.86],
+          { emissive: true, seg: 9, rings: 6, alpha: 0.72 });
+        for (let claw = 0; claw < 3; claw++) {
+          cone(hx + (claw - 1) * 2.4, py + 4.6, hz + 2.6, 0.9, 5.5, 4,
+            [0.82,0.98,1], { emissive: true, alpha: 0.85 });
+        }
+      }
     }
 
     for (const p of PLACES) {

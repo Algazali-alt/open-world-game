@@ -2,7 +2,7 @@
 
 import { createRenderer } from './render.js';
 import {
-  createGame, updateGame, interact, toggleVehicle, attack, loadGame, resetGame,
+  createGame, updateGame, interact, toggleVehicle, attack, activateUltimate, loadGame, resetGame,
   refreshObjective, toast, banner,
 } from './gameplay.js';
 import { createUI, drawUI, titleButtons, mapClickToWorld } from './ui.js';
@@ -175,6 +175,7 @@ window.addEventListener('keydown', (e) => {
     case 'KeyF': if (!ui.showMap && !ui.showLog && !ui.paused) interact(G); break;
     case 'KeyE': if (!ui.showMap && !ui.showLog && !ui.paused) toggleVehicle(G); break;
     case 'KeyJ': case 'KeyX': if (!ui.showMap && !ui.showLog && !ui.paused) attack(G); break;
+    case 'KeyQ': if (!ui.showMap && !ui.showLog && !ui.paused) activateUltimate(G); break;
     case 'KeyM': ui.showMap = !ui.showMap; ui.showLog = false; audio.play('click'); break;
     case 'Tab': ui.showLog = !ui.showLog; ui.showMap = false; audio.play('click'); break;
     case 'KeyH': ui.showHelp = !ui.showHelp; break;
