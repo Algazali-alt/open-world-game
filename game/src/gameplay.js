@@ -165,9 +165,10 @@ export function createGame() {
       gliding: false,
     },
     playerLook: {
-      tunic: [0.16,0.52,0.58], skin: [0.86,0.62,0.44],
-      hat: 'explorer', scarf: [0.92,0.36,0.28], pack: [0.72,0.52,0.30], belt: [0.42,0.28,0.16],
-      scale: 1.14, hero: true,
+      tunic: [0.05,0.22,0.26], skin: [0.92,0.74,0.58],
+      hat: 'none', hair: [0.05,0.05,0.08], scarf: [0.10,0.85,0.74],
+      pack: [0.10,0.30,0.32], belt: [0.85,0.62,0.24],
+      scale: 1.22, hero: true, robe: true,
     },
     camera: { yaw: Math.PI, pitch: 0.42, dist: 46 },
     cameraTarget: { x: port.x, y: 20, z: port.z },

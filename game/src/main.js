@@ -62,7 +62,7 @@ function stageShot(name) {
     G.cameraTarget = { x, y: G.player.y + 6, z };
   };
   if (name === 'cover') {
-    G.timeOfDay = 18.05;
+    G.timeOfDay = 19.15;
     G.questIndex = 11; G.questData = {};
     G.discovered = new Set(PLACES_ALL);
     G.stats.landmarks = 12;
