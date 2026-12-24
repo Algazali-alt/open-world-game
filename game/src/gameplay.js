@@ -954,6 +954,40 @@ export function updateGame(G, dt, input) {
       G.sfx.push('quest');
     }
   }
+  // Sky lantern festival: at dusk, lanterns rise over Port Aurelia;
+  // flying through them on griffin/ultimate collects wishes
+  const dusk = G.timeOfDay > 17.8 && G.timeOfDay < 20.6;
+  if (dusk && (!G.lanternAt || G.elapsed > G.lanternAt)) {
+    G.lanternAt = G.elapsed + 1.6;
+    G.particles.push({
+      x: 180 + (Math.random() - 0.5) * 260, y: heightAt(180, 664) + 14,
+      z: 664 + (Math.random() - 0.5) * 260,
+      vx: (Math.random() - 0.5) * 2, vy: 5.5, vz: (Math.random() - 0.5) * 2,
+      life: 14, maxLife: 14, size: 2.6,
+      color: [[1,0.72,0.36],[1,0.52,0.42],[0.45,0.95,0.85]][Math.floor(Math.random()*3)],
+      gravity: -0.4, alpha: 0.95,
+    });
+    if (!G.festivalAnnounced) {
+      G.festivalAnnounced = true;
+      banner(G, '🏮 Sky lantern festival', 'Lanterns rise over Port Aurelia at dusk');
+    }
+  }
+  if (!dusk) G.festivalAnnounced = false;
+  // Griffin dive: diving fast near ground creates a shockwave ring
+  if (p.inVehicle && p.inVehicle.kind === 'griffin' && input.back &&
+      Math.abs(p.inVehicle.speed) > 52 && p.y < heightAt(p.x, p.z) + 26 &&
+      (!G.diveAt || G.elapsed > G.diveAt)) {
+    G.diveAt = G.elapsed + 4;
+    burst(G, p.x, p.y + 3, p.z, [1,0.84,0.48], 46, 20);
+    for (const golem of G.golems || []) {
+      if (golem.hp > 0 && dist2d(p.x, p.z, golem.x, golem.z) < 60) {
+        golem.hp -= 2; golem.hurtAt = G.elapsed;
+        if (golem.hp <= 0) { G.coins += 25; golem.respawnAt = G.elapsed + 100; }
+      }
+    }
+    banner(G, '🦅 Griffin dive!', 'Shockwave cracks the ground');
+    G.sfx.push('quest');
+  }
   // Caravan escort: riding near the festival caravan earns guard pay
   if (G.caravan && G.caravan.carts && G.caravan.carts[0]) {
     const lead = G.caravan.carts[0];
