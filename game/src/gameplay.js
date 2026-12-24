@@ -179,6 +179,8 @@ export function createGame() {
       { id: 'horse-port', kind: 'horse', x: port.x + 58, z: port.z + 18, y: 0, heading: 2.2, speed: 0, wheelSpin: 0, phase: 0, color: [0.52,0.34,0.20], driver: false },
       { id: 'horse-farm', kind: 'horse', x: 268, z: 452, y: 0, heading: -1.1, speed: 0, wheelSpin: 0, phase: 2, color: [0.88,0.84,0.78], driver: false },
       { id: 'horse-mill', kind: 'horse', x: 402, z: 228, y: 0, heading: 0.6, speed: 0, wheelSpin: 0, phase: 4, color: [0.30,0.26,0.28], driver: false },
+      { id: 'griffin', kind: 'griffin', x: port.x + 30, z: port.z + 52, y: 0, heading: 2.6, speed: 0, wheelSpin: 0, phase: 0, vy: 0, color: [0.94,0.88,0.78], driver: false },
+      { id: 'unicorn', kind: 'unicorn', x: -330, z: 120, y: 0, heading: 1.2, speed: 0, wheelSpin: 0, phase: 1, color: [0.96,0.94,0.98], driver: false },
     ],
     golems: [], attackCooldown: 0,
     fox: { x: port.x + 14, z: port.z + 52, heading: 0, phase: 0, speed: 0 },
@@ -1086,8 +1088,11 @@ export function updateGame(G, dt, input) {
 }
 
 function updateVehicle(G, dt, input, v) {
-  const accel = v.kind === 'cart' ? 30 : v.kind === 'horse' ? 36 : 20;
-  const maxSpeed = v.kind === 'cart' ? 62 : v.kind === 'horse' ? (input.sprint ? 56 : 42) : 44;
+  const accel = v.kind === 'cart' ? 30 : v.kind === 'griffin' ? 42 : v.kind === 'unicorn' ? 46 : v.kind === 'horse' ? 36 : 20;
+  const maxSpeed = v.kind === 'cart' ? 62
+    : v.kind === 'griffin' ? (input.sprint ? 96 : 68)
+    : v.kind === 'unicorn' ? (input.sprint ? 74 : 54)
+    : v.kind === 'horse' ? (input.sprint ? 56 : 42) : 44;
   if (input.forward) v.speed += accel * dt;
   else if (input.back) v.speed -= (v.speed > 2 ? 46 : 15) * dt;
   else v.speed = lerp(v.speed, 0, clamp(dt * (v.kind === 'boat' ? 0.35 : 0.55), 0, 1));
@@ -1104,7 +1109,9 @@ function updateVehicle(G, dt, input, v) {
   const nx = v.x + Math.sin(v.heading) * v.speed * dt;
   const nz = v.z + Math.cos(v.heading) * v.speed * dt;
   const groundNext = heightAt(nx, nz);
-  const blocked = v.kind === 'boat' ? groundNext > WATER_Y + 1.1 : groundNext < WATER_Y + 0.4;
+  const blocked = v.kind === 'boat' ? groundNext > WATER_Y + 1.1
+    : v.kind === 'griffin' ? false
+    : groundNext < WATER_Y + 0.4;
   if (blocked && Math.abs(v.speed) > 3) {
     v.speed *= -0.18;
     G.sfx.push('bump');
@@ -1116,9 +1123,29 @@ function updateVehicle(G, dt, input, v) {
   collide(G, v, 5.2);
   const r = Math.hypot(v.x, v.z);
   if (r > 1005) { v.x *= 1005 / r; v.z *= 1005 / r; }
-  v.y = v.kind === 'boat' ? WATER_Y : heightAt(v.x, v.z) + 0.4;
+  if (v.kind === 'griffin') {
+    const groundY = Math.max(heightAt(v.x, v.z), WATER_Y) + 0.4;
+    const flying = v.y > groundY + 2;
+    if (input.jump) v.vy = Math.min((v.vy || 0) + 46 * dt, 26);
+    else if (input.back && flying) v.vy = Math.max((v.vy || 0) - 40 * dt, -24);
+    else v.vy = lerp(v.vy || 0, flying ? -2.5 : 0, clamp(dt * 2.2, 0, 1));
+    if (G.skyPhase === 1 && flying) v.vy = Math.min(v.vy + 22 * dt, 18);
+    v.y = clamp(v.y + v.vy * dt, groundY, 260);
+    if (v.y <= groundY + 0.1) v.vy = Math.max(v.vy, 0);
+    v.phase += dt * (flying ? 7.5 : Math.abs(v.speed) * 0.3);
+  } else {
+    v.y = v.kind === 'boat' ? WATER_Y : heightAt(v.x, v.z) + 0.4;
+  }
   v.wheelSpin += (v.speed * dt) / 2.6;
-  if (v.kind === 'horse') v.phase += dt * Math.abs(v.speed) * 0.34;
+  if (v.kind === 'horse' || v.kind === 'unicorn') v.phase += dt * Math.abs(v.speed) * 0.34;
+  if (v.kind === 'unicorn' && Math.abs(v.speed) > 16 && Math.random() < dt * 26) {
+    G.particles.push({
+      x: v.x - Math.sin(v.heading) * 6, y: v.y + 1.4, z: v.z - Math.cos(v.heading) * 6,
+      vx: 0, vy: 2.2, vz: 0, life: 1.1, maxLife: 1.1, size: 1.15,
+      color: [[0.98,0.62,0.82], [0.52,0.94,0.86], [1,0.84,0.42]][Math.floor(Math.random() * 3)],
+      gravity: -1, alpha: 0.85,
+    });
+  }
   if (Math.abs(v.speed) > 13 && Math.random() < dt * (v.kind === 'boat' ? 34 : 22)) {
     const back = v.kind === 'boat' ? 9 : 6;
     G.particles.push({

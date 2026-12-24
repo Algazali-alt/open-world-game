@@ -37,6 +37,11 @@ assets — every polygon, note and name is produced by the code in `game/src/`:
   gather crystal blooms and ember stones, ring the summit bell, relight the
   lighthouse, and place the Atlas Heart. A gold route ribbon follows the
   road network to your objective; the Atlas map (M) and minimap track it all.
+- **Griffin** — the hero's flying mount: eagle head, lion body, gold-edged
+  feather wings, crystal tail tuft. Hold Space to climb, S to dive, Shift
+  to boost; storm updrafts lift it and it can reach the sky island.
+- **Unicorn** — rare enchanted-forest mount with a glowing crystal horn,
+  aurora mane and flower-light gallop trail; fastest on land.
 - **VEYRATH, Chimera of Three Crowns** — Aurelia's original guardian
   monster: a serpentine hydra body in an S around Castle Veyra with three
   crowned heads (solar lion-dragon with a rune mane, aurora stag, storm

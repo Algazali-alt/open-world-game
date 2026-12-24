@@ -464,7 +464,17 @@ export function createRenderer(canvas) {
     sphere(v.x, y + 6.4 + bob, v.z, 2.5, 2.5, 5.4, v.color, { seg: 9, rings: 6 });
     beam(P(0, 7.4 + bob, 4.4), P(0, 10.6 + bob, 6.6), 1.7, v.color);
     sphere(...P(0, 11.0 + bob, 7.8), 1.25, 1.35, 2.3, v.color, { seg: 8, rings: 5 });
-    beam(P(0, 12.2 + bob, 5.4), P(0, 8.6 + bob, 3.4), 0.85, [0.22,0.16,0.12]);
+    if (v.kind === 'unicorn') {
+      cone(...P(0, 13.2 + bob, 8.4), 0.62, 4.6, 6, [0.82,0.92,1], { emissive: true });
+      glowDisc(...P(0, 14.6 + bob, 8.4), 5.5, [0.62,0.94,0.90], 0.55);
+      for (let mane = 0; mane < 6; mane++) {
+        sphere(...P(0, 12.4 - mane * 0.85 + bob, 5.6 - mane * 0.55), 0.95, 1.25, 0.95,
+          [[0.98,0.62,0.82], [0.52,0.94,0.86], [0.62,0.78,1], [1,0.84,0.42]][mane % 4],
+          { seg: 7, rings: 5, emissive: true, alpha: 0.94 });
+      }
+    } else {
+      beam(P(0, 12.2 + bob, 5.4), P(0, 8.6 + bob, 3.4), 0.85, [0.22,0.16,0.12]);
+    }
     for (const side of [-1,1]) {
       cone(...P(side * 0.8, 12.3 + bob, 6.6), 0.42, 1.5, 4, scaleC(v.color, 0.85));
       sphere(...P(side * 1.05, 11.3 + bob, 8.6), 0.34, 0.34, 0.34, [0.10,0.08,0.08], { seg: 6, rings: 4 });
@@ -482,6 +492,46 @@ export function createRenderer(canvas) {
     }
   }
 
+  function drawGriffin(v, G) {
+    const y = v.y;
+    const sinH = Math.sin(v.heading), cosH = Math.cos(v.heading);
+    const F = [sinH, cosH], R = [cosH, -sinH];
+    const P = (r, up, f) => [v.x + R[0] * r + F[0] * f, y + up, v.z + R[1] * r + F[1] * f];
+    const flying = y > heightAt(v.x, v.z) + 3;
+    const flap = Math.sin(v.phase) * (flying ? 5.5 : 1.2);
+    const bob = Math.sin(v.phase * 0.5) * 0.5;
+    shadowBlob(v.x, v.z, 6.5, Math.max(heightAt(v.x, v.z), WATER_Y));
+    sphere(v.x, y + 6.6 + bob, v.z, 2.9, 2.8, 6.2, [0.88,0.68,0.42], { seg: 10, rings: 6 });
+    sphere(v.x, y + 5.4 + bob, v.z, 2.4, 2.0, 5.2, [0.96,0.90,0.78], { seg: 9, rings: 5 });
+    beam(P(0, 7.8 + bob, 4.8), P(0, 11.4 + bob, 7.0), 1.9, [0.96,0.93,0.88]);
+    sphere(...P(0, 12.0 + bob, 8.2), 1.7, 1.8, 2.4, [0.98,0.96,0.92], { seg: 9, rings: 6 });
+    cone(...P(0, 10.8 + bob, 10.6), 1.05, 3.6, 5, [0.98,0.72,0.24], { emissive: true });
+    for (const side of [-1,1]) {
+      sphere(...P(side * 1.35, 12.6 + bob, 9.0), 0.42, 0.42, 0.42, [0.98,0.62,0.16], { emissive: true, seg: 6, rings: 4 });
+      cone(...P(side * 1.1, 13.8 + bob, 6.8), 0.55, 2.6, 4, [0.96,0.93,0.88]);
+      pushPoly([P(side * 2.2, 8.6 + bob, 3.4), P(side * 17, 12.5 + flap + bob, -1.5),
+        P(side * 14.5, 8.8 + flap * 0.7 + bob, -7.5), P(side * 2.4, 6.8 + bob, -4.6)],
+        [0.94,0.88,0.76], { alpha: 0.98 });
+      for (let feather = 0; feather < 4; feather++) {
+        const fx = side * (7 + feather * 3.4);
+        pushPoly([P(fx, 10.4 + flap * 0.85 + bob, -3.4 - feather * 0.9),
+          P(fx + side * 2.2, 7.4 + flap * 0.65 + bob, -8.6 - feather * 0.8),
+          P(fx - side * 1.6, 8.2 + flap * 0.7 + bob, -7.8 - feather * 0.8)],
+          feather % 2 ? [0.98,0.78,0.38] : [0.90,0.82,0.68], { alpha: 0.97 });
+      }
+      beam(P(side * 1.6, 5.4 + bob, 3.8), P(side * 1.9, flying ? 3.2 : 0.2, 5.2), 0.85, [0.98,0.72,0.24]);
+      beam(P(side * 1.6, 5.2 + bob, -4.0), P(side * 1.8, flying ? 3.4 : 0.2, -5.4), 0.95, [0.88,0.68,0.42]);
+    }
+    beam(P(0, 7.4 + bob, -6.0), P(0, 5.2 + bob, -10.5), 0.8, [0.88,0.68,0.42]);
+    sphere(...P(0, 5.0 + bob, -11.4), 1.5, 1.5, 1.5, [0.52,0.94,0.86], { emissive: true, seg: 8, rings: 5 });
+    glowDisc(...P(0, 5.0 + bob, -11.4), 6, [0.52,0.94,0.86], 0.5);
+    box(...P(0, 9.4 + bob, -0.4), 4.8, 1.1, 5.0, v.heading, [0.62,0.30,0.62]);
+    box(...P(0, 10.1 + bob, -0.4), 3.6, 0.9, 3.4, v.heading, [0.98,0.72,0.24]);
+    if (v.driver) {
+      const dp = P(0, 10.5 + bob, -0.4);
+      drawPerson({ ...G.playerLook, x: dp[0], z: dp[2], y: dp[1], heading: v.heading, phase: v.phase, speed: Math.abs(v.speed), sitting: true });
+    }
+  }
   function drawGolem(g, G) {
     if (g.hp <= 0) return;
     const y = heightAt(g.x, g.z);
@@ -1645,11 +1695,12 @@ export function createRenderer(canvas) {
     for (const v of G.vehicles) {
       if (dist2d(v.x, v.z, cam.x, cam.z) > 900) continue;
       if (v.kind === 'cart') drawCart(v, G);
-      else if (v.kind === 'horse') drawHorse(v, G);
+      else if (v.kind === 'griffin') drawGriffin(v, G);
+      else if (v.kind === 'horse' || v.kind === 'unicorn') drawHorse(v, G);
       else drawBoat(v, G);
       if (!v.driver && dist2d(v.x, v.z, G.player.x, G.player.z) < 26) {
         const p = project([v.x, v.y + 15, v.z]);
-        if (p) labels.push({ text: v.kind === 'cart' ? '⛵ sail-cart' : v.kind === 'horse' ? '🐴 horse' : '⛵ skiff', x: p[0], y: p[1], depth: p[2], small: true });
+        if (p) labels.push({ text: v.kind === 'cart' ? '⛵ sail-cart' : v.kind === 'griffin' ? '🦅 griffin' : v.kind === 'unicorn' ? '🦄 unicorn' : v.kind === 'horse' ? '🐴 horse' : '⛵ skiff', x: p[0], y: p[1], depth: p[2], small: true });
       }
     }
     for (const target of G.targets || []) {
