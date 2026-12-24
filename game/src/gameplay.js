@@ -165,9 +165,11 @@ export function createGame() {
       gliding: false,
     },
     playerLook: {
-      tunic: [0.05,0.22,0.26], skin: [0.92,0.74,0.58],
-      hat: 'none', hair: [0.05,0.05,0.08], scarf: [0.10,0.85,0.74],
-      pack: [0.10,0.30,0.32], belt: [0.85,0.62,0.24],
+      // Atlas keeper: dark travel cloak with gold trim, long scarf,
+      // griffin-rider gloves, map satchel, teal crystal sword.
+      tunic: [0.10,0.16,0.24], skin: [0.92,0.72,0.54],
+      hat: 'none', hair: [0.32,0.20,0.12], scarf: [0.86,0.30,0.22],
+      pack: [0.62,0.46,0.26], belt: [0.85,0.62,0.24],
       scale: 1.22, hero: true, robe: true,
     },
     camera: { yaw: Math.PI, pitch: 0.42, dist: 46 },

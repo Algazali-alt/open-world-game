@@ -306,11 +306,11 @@ export function createRenderer(canvas) {
     if (o.dress) cone(x, y + 0.4 * s, z, 1.9 * s, 4.4 * s, 9, tunic);
     if (o.robe) {
       cone(x, y + 0.15 * s, z, 2.35 * s, 5.1 * s, 10, tunic);
-      cone(x, y + 0.15 * s, z, 2.5 * s, 1.1 * s, 10, [0.10,0.85,0.74], { emissive: true, alpha: 0.9 });
+      cone(x, y + 0.15 * s, z, 2.5 * s, 1.1 * s, 10, [0.92,0.68,0.26], { emissive: true, alpha: 0.92 });
       const hairFlow = Math.sin(elapsed * 5.2 + phase) * 0.35;
       pushPoly([P(-0.85, 7.0 + bob, -0.7), P(0.85, 7.0 + bob, -0.7),
         P(0.55 + hairFlow, 2.6 + bob, -2.6 - speed * 0.05), P(-0.55 + hairFlow, 2.6 + bob, -2.6 - speed * 0.05)],
-        [0.04,0.04,0.07], { alpha: 0.98 });
+        [0.30,0.19,0.11], { alpha: 0.98 });
     }
     box(...P(0, 2.7 + bob, 0), 2.1 * s, 2.6 * s, 1.25 * s, heading, tunic);
     box(...P(0, 2.7 + bob, 0), 2.2 * s, 0.55 * s, 1.35 * s, heading, o.belt || [0.42,0.28,0.16]);
@@ -345,7 +345,7 @@ export function createRenderer(canvas) {
           P(side * 0.55, 5.7 + bob, -0.6), P(side * 1.05, 5.5 + bob, -0.7),
           P(side * (1.5 + wave * 0.4), 4.3 + bob + wave, -4.6 - flow * 2.6),
           P(side * (0.7 + wave * 0.3), 4.7 + bob - wave, -4.2 - flow * 2.6),
-        ], side < 0 ? [0.10,0.85,0.74] : [0.16,0.62,0.66], { alpha: 0.97, emissive: true });
+        ], side < 0 ? [0.88,0.32,0.24] : [0.96,0.62,0.26], { alpha: 0.97 });
       }
       const swingAge = o.swingAt === undefined ? 9 : elapsed - o.swingAt;
       const hand = P(1.55, 2.9 + bob, -armSwing);
