@@ -619,6 +619,27 @@ export function drawUI(ctx, G, ui, W, H, mouse) {
     if (ui.showHelp) drawHelp(ctx, W, H);
     return;
   }
+  if (G.ultActive && G.ultUntil - G.elapsed > 16.2) {
+    const a = Math.min(1, (18 - (G.ultUntil - G.elapsed)) * 2.2);
+    ctx.save();
+    ctx.globalAlpha = a;
+    const aura = ctx.createRadialGradient(W / 2, H * 0.46, 20, W / 2, H * 0.46, W * 0.55);
+    aura.addColorStop(0, 'rgba(45,230,200,0.34)');
+    aura.addColorStop(0.6, 'rgba(255,211,77,0.14)');
+    aura.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = aura;
+    ctx.fillRect(0, 0, W, H);
+    ctx.textAlign = 'center';
+    ctx.shadowColor = 'rgba(45,230,200,0.95)';
+    ctx.shadowBlur = 36;
+    ctx.font = '900 76px Georgia, serif';
+    ctx.fillStyle = '#eafff8';
+    ctx.fillText('ATLAS SOVEREIGN', W / 2, H * 0.40);
+    ctx.font = 'italic 700 25px Georgia, serif';
+    ctx.fillStyle = '#ffe9a8';
+    ctx.fillText('👑  ultimate form  👑', W / 2, H * 0.40 + 48);
+    ctx.restore();
+  }
   drawQuestCard(ctx, G, W);
   drawCompass(ctx, G, W);
   drawMinimap(ctx, G, W);
