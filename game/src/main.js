@@ -281,6 +281,85 @@ canvas.addEventListener('wheel', (e) => {
 }, { passive: false });
 canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
+// ---- Touch controls (phones): left joystick, right action buttons ----
+const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
+const touch = { joyId: null, joyX: 0, joyY: 0, camId: null, camX: 0, camY: 0, jump: false };
+function touchButtons(W, H) {
+  const r = Math.min(46, W * 0.075);
+  return [
+    { id: 'atk', label: '⚔', x: W - r - 18, y: H - r - 96, r },
+    { id: 'jump', label: '⤒', x: W - r * 2 - 34, y: H - r - 30, r: r * 0.92 },
+    { id: 'interact', label: 'F', x: W - r - 18, y: H - r * 3 - 118, r: r * 0.8 },
+    { id: 'mount', label: 'E', x: W - r * 2 - 40, y: H - r * 2 - 108, r: r * 0.8 },
+    { id: 'ult', label: '👑', x: W - r - 18, y: 118, r: r * 0.85 },
+    { id: 'map', label: '🗺', x: W - r - 18, y: 52, r: r * 0.8 },
+  ];
+}
+function joyBase(W, H) { return { x: 96, y: H - 108, r: 62 }; }
+canvas.addEventListener('pointerdown', (e) => {
+  if (e.pointerType !== 'touch' || ui.screen !== 'play') return;
+  const W = window.innerWidth, H = window.innerHeight;
+  for (const b of touchButtons(W, H)) {
+    if (Math.hypot(e.clientX - b.x, e.clientY - b.y) < b.r + 8) {
+      if (b.id === 'atk') attack(G);
+      else if (b.id === 'interact') interact(G);
+      else if (b.id === 'mount') toggleVehicle(G);
+      else if (b.id === 'ult') activateUltimate(G);
+      else if (b.id === 'map') { ui.showMap = !ui.showMap; }
+      else if (b.id === 'jump') touch.jump = true;
+      return;
+    }
+  }
+  const jb = joyBase(W, H);
+  if (e.clientX < W * 0.45 && touch.joyId === null) {
+    touch.joyId = e.pointerId;
+    touch.joyX = clamp((e.clientX - jb.x) / jb.r, -1, 1);
+    touch.joyY = clamp((e.clientY - jb.y) / jb.r, -1, 1);
+  } else if (touch.camId === null) {
+    touch.camId = e.pointerId; touch.camX = e.clientX; touch.camY = e.clientY;
+  }
+});
+canvas.addEventListener('pointermove', (e) => {
+  if (e.pointerType !== 'touch') return;
+  const W = window.innerWidth, H = window.innerHeight;
+  if (e.pointerId === touch.joyId) {
+    const jb = joyBase(W, H);
+    touch.joyX = clamp((e.clientX - jb.x) / jb.r, -1, 1);
+    touch.joyY = clamp((e.clientY - jb.y) / jb.r, -1, 1);
+  } else if (e.pointerId === touch.camId && ui.screen === 'play' && !ui.showMap) {
+    G.camera.yaw += (e.clientX - touch.camX) * 0.006;
+    G.camera.pitch = clamp(G.camera.pitch + (e.clientY - touch.camY) * 0.004, 0.07, 1.18);
+    touch.camX = e.clientX; touch.camY = e.clientY;
+  }
+});
+const endTouch = (e) => {
+  if (e.pointerId === touch.joyId) { touch.joyId = null; touch.joyX = 0; touch.joyY = 0; }
+  if (e.pointerId === touch.camId) touch.camId = null;
+  touch.jump = false;
+};
+canvas.addEventListener('pointerup', endTouch);
+canvas.addEventListener('pointercancel', endTouch);
+function drawTouch(ctx, W, H) {
+  if (!isTouch || ui.screen !== 'play') return;
+  const jb = joyBase(W, H);
+  ctx.save();
+  ctx.fillStyle = 'rgba(7,27,37,0.45)';
+  ctx.strokeStyle = 'rgba(45,230,200,0.6)'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(jb.x, jb.y, jb.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,211,77,0.85)';
+  ctx.beginPath(); ctx.arc(jb.x + touch.joyX * jb.r * 0.62, jb.y + touch.joyY * jb.r * 0.62, 26, 0, Math.PI * 2); ctx.fill();
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (const b of touchButtons(W, H)) {
+    ctx.fillStyle = 'rgba(7,27,37,0.55)';
+    ctx.strokeStyle = 'rgba(255,211,77,0.65)';
+    ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.font = `800 ${Math.round(b.r * 0.72)}px "Trebuchet MS", sans-serif`;
+    ctx.fillStyle = '#fff6e0';
+    ctx.fillText(b.label, b.x, b.y + 1);
+  }
+  ctx.restore();
+}
+
 let last = performance.now();
 let frameAvg = 1 / 60, frameCount = 0, renderScale = 1;
 function frame(now) {
@@ -297,22 +376,24 @@ function frame(now) {
   const overlayOpen = ui.showMap || ui.showLog || ui.showHelp || ui.paused;
   if (ui.screen === 'title') {
     G.elapsed += dt;
-    if (!shot) {
-      const port = placeById('port');
-      G.cameraTarget = { x: port.x, y: 26, z: port.z };
-      G.camera.yaw += dt * 0.045;
-      G.camera.pitch = 0.46;
-      G.camera.dist = 165;
-      G.timeOfDay = 17.8;
-    }
+    G.camera.yaw += dt * 0.012;
   } else if (overlayOpen) {
     G.elapsed += dt;                       // map pulses + banners keep breathing
   } else {
+    if (isTouch) {
+      input.forward = touch.joyY < -0.28;
+      input.back = touch.joyY > 0.28;
+      input.left = touch.joyX < -0.28;
+      input.right = touch.joyX > 0.28;
+      input.sprint = Math.hypot(touch.joyX, touch.joyY) > 0.92;
+      input.jump = touch.jump;
+    }
     updateGame(G, dt, input);
   }
   while (G.sfx.length) audio.play(G.sfx.shift());
   audio.update();
   renderer.draw(G, dt);
   drawUI(renderer.ctx, G, ui, window.innerWidth, window.innerHeight, mouse);
+  drawTouch(renderer.ctx, window.innerWidth, window.innerHeight);
 }
 requestAnimationFrame(frame);
