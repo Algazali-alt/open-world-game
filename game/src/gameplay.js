@@ -192,7 +192,7 @@ export function createGame() {
     birds: [],
     particles: [],
     collectibles: [],
-    coins: 0, shards: 0, ultMeter: 0.35, ultUntil: 0, veyrathCrowns: { solar: 3, aurora: 3, storm: 3 }, veyrathDownUntil: 0, veyrathRoarAt: 0, perchesFound: new Set(), griffinBond: 0, unicornBond: 0, unicornTrailAt: 0,
+    coins: 0, shards: 0, ultMeter: 0.35, ultUntil: 0, veyrathCrowns: { solar: 3, aurora: 3, storm: 3 }, veyrathDownUntil: 0, veyrathRoarAt: 0, perchesFound: new Set(), griffinBond: 0, achievements: new Set(), unicornBond: 0, unicornTrailAt: 0,
     hearts: 5, stamina: 1,
     questIndex: 0, questData: {},
     objective: null, routePoints: [], routeTimer: 0,
@@ -952,6 +952,27 @@ export function updateGame(G, dt, input) {
     if (dist2d(p.x, p.z, castle.x, castle.z) < 420) {
       banner(G, 'VEYRATH ROARS', 'The three crowns turn toward you — arrows ready (J)');
       G.sfx.push('quest');
+    }
+  }
+  // Achievements: milestones across every system
+  {
+    const checks = [
+      ['first-flight', 'First Flight', p.inVehicle && p.inVehicle.kind === 'griffin'],
+      ['unicorn-rider', 'Unicorn Rider', p.inVehicle && p.inVehicle.kind === 'unicorn'],
+      ['sovereign', 'Atlas Sovereign', G.ultActive],
+      ['rich', 'Festival Rich', G.coins >= 500],
+      ['explorer', 'Atlas Explorer', G.discovered.size >= 8],
+      ['golem-slayer', 'Golem Slayer', (G.stats.golems || 0) >= 3],
+      ['angler', 'Master Angler', (G.stats.fish || 0) >= 5],
+      ['perch-master', 'Perch Master', (G.griffinBond || 0) >= 3],
+    ];
+    for (const [id, name, done] of checks) {
+      if (done && !G.achievements.has(id)) {
+        G.achievements.add(id);
+        G.coins += 50;
+        banner(G, `🏆 ${name}`, `Achievement unlocked · +50 coins · ${G.achievements.size}/8`);
+        G.sfx.push('quest');
+      }
     }
   }
   // Sky lantern festival: at dusk, lanterns rise over Port Aurelia;
