@@ -954,6 +954,24 @@ export function updateGame(G, dt, input) {
       G.sfx.push('quest');
     }
   }
+  // Achievement rewards chain: 4 achievements grant a permanent lantern
+  // companion light; 8 grant the Sovereign title and a coin fountain.
+  if (G.achievements.size >= 4 && !G.lanternCompanion) {
+    G.lanternCompanion = true;
+    banner(G, '🏮 Lantern companion', 'A festival lantern now follows Pip');
+  }
+  if (G.achievements.size >= 8 && !G.sovereignTitle) {
+    G.sovereignTitle = true;
+    G.coins += 500;
+    banner(G, '👑 SOVEREIGN OF AURELIA', 'All achievements complete · +500 coins');
+  }
+  if (G.lanternCompanion && Math.random() < dt * 6) {
+    G.particles.push({
+      x: G.fox.x, y: G.fox.y + 7 + Math.sin(G.elapsed * 3) * 1.2, z: G.fox.z,
+      vx: 0, vy: 1.5, vz: 0, life: 0.9, maxLife: 0.9, size: 1.8,
+      color: [1,0.72,0.36], gravity: 0, alpha: 0.9,
+    });
+  }
   // Achievements: milestones across every system
   {
     const checks = [
