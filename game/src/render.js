@@ -1400,7 +1400,7 @@ export function createRenderer(canvas) {
     const heading = t + Math.PI / 2;
     const sinH = Math.sin(heading), cosH = Math.cos(heading);
     const F = [sinH, cosH], R = [cosH, -sinH];
-    const DS = 4.5;
+    const DS = 5.4;
     const P = (r, up, f) => [x + (R[0] * r + F[0] * f) * DS, y + up * DS, z + (R[1] * r + F[1] * f) * DS];
     const body = mix([0.03,0.16,0.20], [0.10,0.52,0.48], 0.38 + night * 0.25);
     const gold = [1,0.72,0.30], teal = [0.36,0.94,0.84], storm = [0.62,0.78,1];
@@ -1430,9 +1430,9 @@ export function createRenderer(canvas) {
     }
     // three necks + heads, swaying independently, turning toward player
     const heads = [
-      { r: 0, up: 30, f: 56, scale: 1.65, kind: 'lion', glow: gold },
-      { r: -38, up: 13, f: 38, scale: 1.0, kind: 'stag', glow: teal },
-      { r: 38, up: 11, f: 48, scale: 1.0, kind: 'eagle', glow: storm },
+      { r: 0, up: 30, f: 56, scale: 1.65, kind: 'solar', glow: gold },
+      { r: -38, up: 13, f: 38, scale: 1.0, kind: 'aurora', glow: teal },
+      { r: 38, up: 11, f: 48, scale: 1.0, kind: 'storm', glow: storm },
     ];
     G.veyrathHeads = [];
     heads.forEach((head, hi) => {
@@ -1446,7 +1446,7 @@ export function createRenderer(canvas) {
       const hp = P(head.r + sway, head.up, head.f);
       G.veyrathHeads.push({ x: hp[0], y: hp[1], z: hp[2], kind: head.kind });
       const hs = head.scale;
-      if (head.kind === 'lion') {
+      if (head.kind === 'solar') {
         for (let mane = 0; mane < 9; mane++) {
           const a = (mane / 9) * Math.PI * 2 + elapsed * 0.4;
           cone(hp[0] + Math.cos(a) * 15 * hs, hp[1] + Math.sin(a) * 15 * hs, hp[2] - 4,
@@ -1459,7 +1459,7 @@ export function createRenderer(canvas) {
           sphere(hp[0] + side * 6.4 * hs, hp[1] + 3.4 * hs, hp[2] + 13 * hs,
             1.9 * hs, 1.9 * hs, 1.9 * hs, gold, { emissive: true, seg: 6, rings: 4 });
         }
-      } else if (head.kind === 'stag') {
+      } else if (head.kind === 'aurora') {
         sphere(hp[0], hp[1], hp[2], 9 * hs, 10 * hs, 15 * hs, [0.88,0.90,0.94], { seg: 9, rings: 6 });
         for (const side of [-1,1]) {
           for (let branch = 0; branch < 4; branch++) {

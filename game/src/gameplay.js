@@ -904,6 +904,19 @@ export function updateGame(G, dt, input) {
   const p = G.player;
   const groundHere = heightAt(p.x, p.z);
   G.ultActive = G.elapsed < (G.ultUntil || 0);
+  if (G.ultActive && (!G.npcReactAt || G.elapsed > G.npcReactAt)) {
+    G.npcReactAt = G.elapsed + 9;
+    const near = (G.npcs || []).find((n) => dist2d(p.x, p.z, n.x, n.z) < 90);
+    if (near) {
+      const lines = [
+        `${near.name || 'A townsfolk'} kneels: "The Atlas Sovereign walks Aurelia!"`,
+        `${near.name || 'A townsfolk'} gasps at the three crown orbs.`,
+        `Children chase the teal-gold aura, laughing.`,
+      ];
+      toast(G, '👑 Sovereign presence', lines[Math.floor(Math.random() * lines.length)], 3.4);
+      G.coins += 5;
+    }
+  }
   if (G.ultActive) {
     for (const golem of G.golems || []) {
       if (golem.hp > 0 && dist2d(p.x, p.z, golem.x, golem.z) < 46 &&
