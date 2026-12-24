@@ -319,6 +319,30 @@ export function createRenderer(canvas) {
       box(...P(0, 5.35 + bob, 0), 1.7 * s, 0.6 * s, 1.5 * s, heading, o.scarf);
     }
     if (o.pack) box(...P(0, 3.4 + bob, -1.05), 1.7 * s, 2.2 * s, 0.9 * s, heading, o.pack);
+    if (o.hero) {
+      const flow = clamp(speed / 22, 0.25, 1.5);
+      for (const side of [-1,1]) {
+        const wave = Math.sin(elapsed * 7 + side * 2.1 + phase) * 0.55;
+        pushPoly([
+          P(side * 0.55, 5.7 + bob, -0.6), P(side * 1.05, 5.5 + bob, -0.7),
+          P(side * (1.5 + wave * 0.4), 4.3 + bob + wave, -4.6 - flow * 2.6),
+          P(side * (0.7 + wave * 0.3), 4.7 + bob - wave, -4.2 - flow * 2.6),
+        ], side < 0 ? [0.94,0.38,0.28] : [0.98,0.62,0.24], { alpha: 0.97 });
+      }
+      const swingAge = o.swingAt === undefined ? 9 : elapsed - o.swingAt;
+      const hand = P(1.55, 2.9 + bob, -armSwing);
+      if (swingAge < 0.32) {
+        const arc = -1.5 + (swingAge / 0.32) * 2.6;
+        const tip = [hand[0] + Math.sin(heading + arc) * 6.4 * s, hand[1] + 2.2 * s,
+          hand[2] + Math.cos(heading + arc) * 6.4 * s];
+        beam(hand, tip, 0.42, [0.82,0.94,1], { emissive: true });
+        glowDisc(tip[0], tip[1], tip[2], 4.6, [0.62,0.86,1], 0.5);
+      } else {
+        beam(hand, [hand[0] + Math.sin(heading - 0.5) * 4.6 * s, hand[1] - 1.7 * s,
+          hand[2] + Math.cos(heading - 0.5) * 4.6 * s], 0.36, [0.78,0.90,1], { emissive: true });
+      }
+      glowDisc(x, y + 6.2 * s, z, 5.2, [1,0.82,0.45], 0.20);
+    }
     if (o.gliding) {
       const flap = Math.sin(elapsed * 9) * 0.55;
       for (const side of [-1,1]) {
@@ -1062,6 +1086,15 @@ export function createRenderer(canvas) {
             [lerp(p0[0], p1[0], t1), lerp(p0[1], p1[1], t1) + sag(t1), lerp(p0[2], p1[2], t1)],
             [lerp(p0[0], p1[0], (t0 + t1) / 2) + wave, lerp(p0[1], p1[1], (t0 + t1) / 2) + sag((t0 + t1) / 2) - 3.6, lerp(p0[2], p1[2], (t0 + t1) / 2)],
           ], flagCols[(i * 6 + f + ring) % 5]);
+          if (f % 2 === 0) {
+            const lt = (f + 0.36) / 6;
+            const lx = lerp(p0[0], p1[0], lt), lz = lerp(p0[2], p1[2], lt);
+            const ly = lerp(p0[1], p1[1], lt) + sag(lt) - 2.6;
+            sphere(lx, ly, lz, 1.15, 1.4, 1.15,
+              night > 0.25 ? [1,0.72,0.30] : flagCols[(i + f) % 5],
+              { emissive: night > 0.25, seg: 7, rings: 5 });
+            if (night > 0.25) glowDisc(lx, ly, lz, 6.5, [1,0.70,0.28], 0.34);
+          }
         }
       }
     }
@@ -1277,6 +1310,21 @@ export function createRenderer(canvas) {
         if (p) labels.push({ text: v.kind === 'cart' ? '⛵ sail-cart' : v.kind === 'horse' ? '🐴 horse' : '⛵ skiff', x: p[0], y: p[1], depth: p[2], small: true });
       }
     }
+    if (G.fishing && G.fishing.state !== 'idle' && !G.player.inVehicle) {
+      const p = G.player, fish = G.fishing;
+      const hand = [p.x + Math.sin(p.heading) * 2.5, p.y + 5.6, p.z + Math.cos(p.heading) * 2.5];
+      const tip = [p.x + Math.sin(p.heading) * 11, p.y + 11.5, p.z + Math.cos(p.heading) * 11];
+      beam(hand, tip, 0.34, [0.48,0.34,0.20]);
+      const bobY = WATER_Y + 0.7 + Math.sin(elapsed * 3.2) * 0.35
+        - (fish.state === 'bite' ? 1.5 + Math.sin(elapsed * 18) * 0.5 : 0);
+      beam(tip, [fish.x, bobY, fish.z], 0.14, [0.94,0.96,0.98]);
+      sphere(fish.x, bobY, fish.z, 0.85, 0.85, 0.85,
+        fish.state === 'bite' ? [1,0.30,0.22] : [0.98,0.80,0.30], { emissive: true, seg: 7, rings: 5 });
+      glowDisc(fish.x, WATER_Y + 0.8, fish.z, fish.state === 'bite' ? 9 : 5,
+        [0.65,0.90,1], fish.state === 'bite' ? 0.55 : 0.28);
+      const lp = project([fish.x, WATER_Y + 7, fish.z]);
+      if (lp) labels.push({ text: fish.state === 'bite' ? '🎣 BITE!' : '🎣 fishing', x: lp[0], y: lp[1], depth: lp[2], small: true });
+    }
     if (G.fox && !G.player.inVehicle) {
       const fox = G.fox;
       const fy = Math.max(heightAt(fox.x, fox.z), WATER_Y);
@@ -1314,7 +1362,7 @@ export function createRenderer(canvas) {
       drawPerson({
         ...G.playerLook, x: G.player.x, z: G.player.z, y: G.player.y,
         heading: G.player.heading, phase: G.player.phase, speed: G.player.speed,
-        gliding: G.player.gliding,
+        gliding: G.player.gliding, swingAt: G.player.swingAt,
       });
     }
 

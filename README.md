@@ -41,6 +41,9 @@ assets — every polygon, note and name is produced by the code in `game/src/`:
   bay west of Port Aurelia, a dragon circles Castle Veyra with slow wing
   beats, and the airship drifts over it all. Festival bunting flutters over
   the market plaza and chimney smoke curls from the rooftops.
+- **Fishing** — stand at any shore or dock and press F to cast; reel the
+  instant the bobber dives. Mirror Lake hides moon koi, the harbour golden
+  tuna, and every catch pays coins.
 - **Pip the fox** — a small companion trots at your heel everywhere on foot,
   tail wagging, and waits when you take a cart, horse or skiff.
 - **Living details** — a festival caravan of three lantern carts rolling

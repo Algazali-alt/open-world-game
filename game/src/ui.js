@@ -354,6 +354,37 @@ function drawBigMap(ctx, G, W, H) {
   ctx.save();
   ctx.beginPath(); ctx.roundRect(r.x, r.y, r.size, r.size, 22); ctx.clip();
   ctx.drawImage(map, r.x, r.y, r.size, r.size);
+  ctx.fillStyle = 'rgba(232,197,132,0.20)';
+  ctx.fillRect(r.x, r.y, r.size, r.size);
+  const vignette = ctx.createRadialGradient(
+    r.x + r.size / 2, r.y + r.size / 2, r.size * 0.34,
+    r.x + r.size / 2, r.y + r.size / 2, r.size * 0.72);
+  vignette.addColorStop(0, 'rgba(120,80,30,0)');
+  vignette.addColorStop(1, 'rgba(96,60,22,0.42)');
+  ctx.fillStyle = vignette;
+  ctx.fillRect(r.x, r.y, r.size, r.size);
+  ctx.save();
+  ctx.translate(r.x + r.size - 64, r.y + 64);
+  ctx.strokeStyle = 'rgba(96,60,22,0.85)';
+  ctx.fillStyle = 'rgba(255,240,205,0.92)';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(0, 0, 34, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2;
+    const len = i % 2 ? 17 : 29;
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(a - 0.16) * 7, Math.sin(a - 0.16) * 7);
+    ctx.lineTo(Math.cos(a) * len, Math.sin(a) * len);
+    ctx.lineTo(Math.cos(a + 0.16) * 7, Math.sin(a + 0.16) * 7);
+    ctx.closePath();
+    ctx.fillStyle = i % 2 ? 'rgba(160,110,52,0.9)' : 'rgba(96,60,22,0.95)';
+    ctx.fill();
+  }
+  ctx.fillStyle = '#5c3a14';
+  ctx.font = '900 17px Georgia, serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('N', 0, -40);
+  ctx.restore();
   const toPx = (x, z) => {
     const [mx, my] = worldToMapPx(x, z, 720);
     return [r.x + (mx / 720) * r.size, r.y + (my / 720) * r.size];
@@ -486,7 +517,7 @@ function drawHelp(ctx, W, H) {
     ['Shift', 'Sprint (stamina)'],
     ['Space', 'Jump · hold falling to glide · W+Space climbs towers'],
     ['J', 'Swing — shatter stone golems'],
-    ['F', 'Talk · light · ring · place'],
+    ['F', 'Talk · light · ring · place · fish at water'],
     ['E', 'Drive cart/skiff · ride horse / hop off'],
     ['M', 'Atlas map (click = waypoint)'],
     ['Tab', 'Task log'],

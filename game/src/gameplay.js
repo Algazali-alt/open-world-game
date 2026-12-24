@@ -167,7 +167,7 @@ export function createGame() {
     playerLook: {
       tunic: [0.16,0.52,0.58], skin: [0.86,0.62,0.44],
       hat: 'explorer', scarf: [0.92,0.36,0.28], pack: [0.72,0.52,0.30], belt: [0.42,0.28,0.16],
-      scale: 1.14,
+      scale: 1.14, hero: true,
     },
     camera: { yaw: Math.PI, pitch: 0.42, dist: 46 },
     cameraTarget: { x: port.x, y: 20, z: port.z },
@@ -195,7 +195,8 @@ export function createGame() {
     discovered: new Set(['port']),
     dialogue: null, toast: null, banner: null,
     prompt: null, waypoint: null,
-    sfx: [], stats: { distance: 0, questsDone: 0, landmarks: 1, golems: 0 },
+    sfx: [], stats: { distance: 0, questsDone: 0, landmarks: 1, golems: 0, fish: 0 },
+    fishing: { state: 'idle', biteAt: 0, x: 0, z: 0 },
     finished: false, saveTimer: 0, interactCooldown: 0,
   };
   for (const v of G.vehicles) v.y = v.kind === 'boat' ? WATER_Y : heightAt(v.x, v.z);
@@ -373,6 +374,14 @@ function nearestInteractable(G) {
   if (G.questIndex === 11 && dist2d(p.x, p.z, castle.x, castle.z + 58) < 40) {
     best = { kind: 'heart', label: 'F — Place the Atlas Heart' };
   }
+  if (!best && !p.inVehicle && !p.swimming) {
+    const fx = p.x + Math.sin(p.heading) * 26, fz = p.z + Math.cos(p.heading) * 26;
+    if (heightAt(fx, fz) < WATER_Y - 1 && heightAt(p.x, p.z) > WATER_Y - 1) {
+      best = G.fishing && G.fishing.state !== 'idle'
+        ? { kind: 'fish', label: G.fishing.state === 'bite' ? 'F — REEL IT IN!' : 'F — Reel in early' }
+        : { kind: 'fish', label: 'F — Cast a fishing line' };
+    }
+  }
   return best;
 }
 
@@ -382,6 +391,35 @@ export function interact(G) {
   if (!target) return;
   G.interactCooldown = 0.35;
   const q = G.questIndex, d = G.questData;
+  if (target.kind === 'fish') {
+    const p = G.player, fish = G.fishing;
+    if (fish.state === 'idle') {
+      fish.state = 'cast';
+      fish.x = p.x + Math.sin(p.heading) * 30;
+      fish.z = p.z + Math.cos(p.heading) * 30;
+      fish.biteAt = G.elapsed + 2.2 + Math.random() * 4.2;
+      G.sfx.push('swing');
+      toast(G, 'Line cast', 'Watch the bobber. Reel the instant it dives.', 2.6);
+    } else if (fish.state === 'bite') {
+      fish.state = 'idle';
+      const lake = placeById('lake');
+      const nearLake = dist2d(p.x, p.z, lake.x, lake.z) < 260;
+      const species = nearLake
+        ? [['Mirror carp', 18], ['Silver trout', 26], ['Moon koi', 45]]
+        : [['Harbour mackerel', 14], ['Gullspire cod', 24], ['Golden tuna', 52]];
+      const roll = Math.random();
+      const [name, value] = species[roll < 0.55 ? 0 : roll < 0.88 ? 1 : 2];
+      G.coins += value;
+      G.stats.fish = (G.stats.fish || 0) + 1;
+      burst(G, fish.x, WATER_Y + 3, fish.z, [0.65,0.90,1], 30, 14);
+      G.sfx.push('coin');
+      banner(G, `Caught a ${name}!`, `+${value} coins · ${G.stats.fish} fish landed`);
+    } else {
+      fish.state = 'idle';
+      toast(G, 'Reeled in empty', 'The fish was still deciding.', 1.8);
+    }
+    return;
+  }
   if (target.kind === 'beacon') {
     G.beaconLit.push({ x: target.beacon.x, z: target.beacon.z });
     G.sfx.push('beacon');
@@ -877,6 +915,16 @@ export function updateGame(G, dt, input) {
   updateNpcs(G, dt);
   updateGolems(G, dt);
   updateFox(G, dt);
+  if (G.fishing && G.fishing.state === 'cast' && G.elapsed >= G.fishing.biteAt) {
+    G.fishing.state = 'bite';
+    G.fishing.biteEnds = G.elapsed + 1.35;
+    G.sfx.push('checkpoint');
+    toast(G, 'BITE!', 'Press F now!', 1.3);
+    burst(G, G.fishing.x, WATER_Y + 1.5, G.fishing.z, [0.85,0.95,1], 16, 9);
+  } else if (G.fishing && G.fishing.state === 'bite' && G.elapsed > G.fishing.biteEnds) {
+    G.fishing.state = 'idle';
+    toast(G, 'It slipped away', 'Cast again, cartographer.', 2);
+  }
   updateCaravan(G, dt);
   updateAnimals(G, dt);
   updateBirds(G);
