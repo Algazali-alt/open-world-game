@@ -197,6 +197,7 @@ export function createGame() {
     prompt: null, waypoint: null,
     sfx: [], stats: { distance: 0, questsDone: 0, landmarks: 1, golems: 0, fish: 0 },
     fishing: { state: 'idle', biteAt: 0, x: 0, z: 0 },
+    fishInv: 0, mealUntil: 0,
     finished: false, saveTimer: 0, interactCooldown: 0,
   };
   for (const v of G.vehicles) v.y = v.kind === 'boat' ? WATER_Y : heightAt(v.x, v.z);
@@ -374,6 +375,15 @@ function nearestInteractable(G) {
   if (G.questIndex === 11 && dist2d(p.x, p.z, castle.x, castle.z + 58) < 40) {
     best = { kind: 'heart', label: 'F — Place the Atlas Heart' };
   }
+  if (!best && !p.inVehicle && (G.fishInv || 0) > 0) {
+    for (const id of ['camp', 'eldertree', 'lake', 'port']) {
+      const spot = placeById(id);
+      if (dist2d(p.x, p.z, spot.x, spot.z) < 52) {
+        best = { kind: 'cook', label: `F — Cook a fish (${G.fishInv} in pack)` };
+        break;
+      }
+    }
+  }
   if (!best && !p.inVehicle && !p.swimming) {
     const fx = p.x + Math.sin(p.heading) * 26, fz = p.z + Math.cos(p.heading) * 26;
     if (heightAt(fx, fz) < WATER_Y - 1 && heightAt(p.x, p.z) > WATER_Y - 1) {
@@ -391,6 +401,16 @@ export function interact(G) {
   if (!target) return;
   G.interactCooldown = 0.35;
   const q = G.questIndex, d = G.questData;
+  if (target.kind === 'cook') {
+    G.fishInv -= 1;
+    G.hearts = 5;
+    G.stamina = 1;
+    G.mealUntil = G.elapsed + 150;
+    G.sfx.push('beacon');
+    burst(G, G.player.x, G.player.y + 7, G.player.z, [1,0.72,0.32], 34, 13);
+    banner(G, 'Campfire feast!', 'Hearts full · stamina drains half as fast for 150s');
+    return;
+  }
   if (target.kind === 'fish') {
     const p = G.player, fish = G.fishing;
     if (fish.state === 'idle') {
@@ -410,6 +430,7 @@ export function interact(G) {
       const roll = Math.random();
       const [name, value] = species[roll < 0.55 ? 0 : roll < 0.88 ? 1 : 2];
       G.coins += value;
+      G.fishInv = (G.fishInv || 0) + 1;
       G.stats.fish = (G.stats.fish || 0) + 1;
       burst(G, fish.x, WATER_Y + 3, fish.z, [0.65,0.90,1], 30, 14);
       G.sfx.push('coin');
@@ -816,7 +837,8 @@ export function updateGame(G, dt, input) {
     if (input.left) { mx -= cosY; mz += sinY; }
     const moving = Math.hypot(mx, mz) > 0.01;
     const sprinting = input.sprint && moving && G.stamina > 0.02 && !p.swimming;
-    G.stamina = clamp(G.stamina + (sprinting ? -dt * 0.24 : p.gliding ? 0 : dt * 0.16), 0, 1);
+    const mealBoost = G.elapsed < (G.mealUntil || 0) ? 0.5 : 1;
+    G.stamina = clamp(G.stamina + (sprinting ? -dt * 0.24 * mealBoost : p.gliding ? 0 : dt * 0.16), 0, 1);
     let targetSpeed = 0;
     if (moving) {
       const len = Math.hypot(mx, mz);
@@ -871,7 +893,7 @@ export function updateGame(G, dt, input) {
     p.gliding = !p.climbing && !p.grounded && !p.swimming && input.jump && p.vy < 3
       && p.y - ground > 7 && G.stamina > 0.02;
     if (p.gliding) {
-      G.stamina = clamp(G.stamina - dt * 0.18, 0, 1);
+      G.stamina = clamp(G.stamina - dt * 0.18 * (G.elapsed < (G.mealUntil || 0) ? 0.5 : 1), 0, 1);
       p.speed = lerp(p.speed, Math.max(p.speed, 29), clamp(dt * 6, 0, 1));
       p.vy = Math.max(p.vy - 62 * dt, -6.5);
       if (Math.random() < dt * 9) {

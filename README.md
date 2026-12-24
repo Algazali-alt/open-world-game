@@ -37,13 +37,17 @@ assets — every polygon, note and name is produced by the code in `game/src/`:
   gather crystal blooms and ember stones, ring the summit bell, relight the
   lighthouse, and place the Atlas Heart. A gold route ribbon follows the
   road network to your objective; the Atlas map (M) and minimap track it all.
-- **Sky spectacle** — a floating island with twin waterfalls pours into the
+- **Sky spectacle** — aurora ribbons over the north at night, a rainbow
+  arching from the sky-island waterfalls, three striped hot-air balloons
+  drifting over the island, and a floating island with twin waterfalls pours into the
   bay west of Port Aurelia, a dragon circles Castle Veyra with slow wing
   beats, and the airship drifts over it all. Festival bunting flutters over
   the market plaza and chimney smoke curls from the rooftops.
 - **Fishing** — stand at any shore or dock and press F to cast; reel the
   instant the bobber dives. Mirror Lake hides moon koi, the harbour golden
-  tuna, and every catch pays coins.
+  tuna, and every catch pays coins and fills your pack — cook a fish at
+  Ember Camp, the Eldertree, Mirror Lake or Port Aurelia for full hearts
+  and half-price stamina for 150 seconds.
 - **Pip the fox** — a small companion trots at your heel everywhere on foot,
   tail wagging, and waits when you take a cart, horse or skiff.
 - **Living details** — a festival caravan of three lantern carts rolling

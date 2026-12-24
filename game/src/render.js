@@ -1010,6 +1010,62 @@ export function createRenderer(canvas) {
     pushPoly([P(0, -24, -18), P(0, -30, -18), P(wave, -29, -52), P(wave, -23, -52)],
       [0.24,0.52,0.72], { alpha: 0.96 });
   }
+  function drawAuroraRainbow(G) {
+    if (night > 0.45) {
+      for (let band = 0; band < 3; band++) {
+        const cols = [[0.35,0.98,0.62], [0.40,0.85,0.95], [0.72,0.50,0.98]];
+        ctx.beginPath();
+        for (let i = 0; i <= 40; i++) {
+          const t = i / 40;
+          const x = -1500 + t * 3000;
+          const y = 430 + Math.sin(t * 5.2 + elapsed * 0.22 + band * 1.4) * 80 + band * 58;
+          const p = project([x, y, -1450 - band * 140]);
+          if (!p) continue;
+          if (i === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]);
+        }
+        ctx.strokeStyle = css(cols[band], 0.30 * night);
+        ctx.lineWidth = 42 - band * 9;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+        ctx.strokeStyle = css(cols[band], 0.55 * night);
+        ctx.lineWidth = 13 - band * 3;
+        ctx.stroke();
+      }
+    }
+    const rainbowAlpha = G.weather === 'rain' ? 0.16 : 0.52;
+    const cx = -118, cz = 448, baseY = WATER_Y + 4;
+    const bands = [[0.96,0.36,0.32], [0.98,0.66,0.26], [0.98,0.90,0.36], [0.42,0.82,0.48], [0.36,0.62,0.96], [0.66,0.46,0.92]];
+    bands.forEach((col, band) => {
+      ctx.beginPath();
+      for (let i = 0; i <= 36; i++) {
+        const a = (i / 36) * Math.PI;
+        const r = 235 - band * 13;
+        const p = project([cx + Math.cos(a) * r, baseY + Math.sin(a) * r * 0.92, cz - 130]);
+        if (!p) continue;
+        if (i === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]);
+      }
+      ctx.strokeStyle = css(col, rainbowAlpha);
+      ctx.lineWidth = 11;
+      ctx.stroke();
+    });
+  }
+  function drawBalloons(G) {
+    const cols = [[[0.92,0.36,0.32], [0.98,0.86,0.60]], [[0.30,0.62,0.92], [0.94,0.96,0.98]], [[0.66,0.42,0.92], [0.98,0.72,0.36]]];
+    for (let i = 0; i < 3; i++) {
+      const t = elapsed * (0.008 + i * 0.0022) + i * 2.3;
+      const x = Math.cos(t) * (430 + i * 130), z = Math.sin(t) * (430 + i * 130);
+      const y = 265 + i * 38 + Math.sin(elapsed * 0.4 + i * 2) * 12;
+      for (let seg = 0; seg < 6; seg++) {
+        sphere(x, y, z, 24 - Math.abs(seg - 2.5) * 3.4, 27 - Math.abs(seg - 2.5) * 3.2, 24 - Math.abs(seg - 2.5) * 3.4,
+          cols[i][seg % 2], { seg: 9, rings: 6 });
+      }
+      cone(x, y - 34, z, 9, 15, 7, cols[i][0]);
+      box(x, y - 47, z, 11, 8, 11, t, [0.56,0.40,0.26]);
+      beam([x - 5, y - 42, z], [x - 8, y - 24, z], 0.5, [0.40,0.32,0.24]);
+      beam([x + 5, y - 42, z], [x + 8, y - 24, z], 0.5, [0.40,0.32,0.24]);
+      if (night > 0.3) glowDisc(x, y - 40, z, 17, [1,0.72,0.32], 0.5);
+    }
+  }
   function drawSkyIsland(G) {
     const bob = Math.sin(elapsed * 0.35) * 4;
     const x = -118, z = 448, y = 132 + bob;
@@ -1205,6 +1261,8 @@ export function createRenderer(canvas) {
 
     drawClouds(G);
     drawAirship(G);
+    drawAuroraRainbow(G);
+    drawBalloons(G);
     drawSkyIsland(G);
     drawDragon(G);
     drawTownLife(G);
