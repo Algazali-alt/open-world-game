@@ -757,6 +757,15 @@ export function activateUltimate(G) {
   G.sfx.push('quest');
   const p = G.player;
   burst(G, p.x, p.y + 6, p.z, [0.35,0.98,0.86], 70, 22);
+  for (let i = 0; i < 36; i++) {
+    const a = (i / 36) * Math.PI * 2;
+    G.particles.push({
+      x: p.x + Math.cos(a) * 9, y: p.y + 1, z: p.z + Math.sin(a) * 9,
+      vx: Math.cos(a) * 7, vy: 9, vz: Math.sin(a) * 7,
+      life: 1.1, maxLife: 1.1, size: 1.6,
+      color: i % 2 ? [0.35,0.98,0.86] : [1,0.82,0.40], gravity: -3, alpha: 0.95,
+    });
+  }
   burst(G, p.x, p.y + 6, p.z, [1,0.82,0.40], 50, 18);
   for (const golem of G.golems || []) {
     if (golem.hp > 0 && dist2d(p.x, p.z, golem.x, golem.z) < 85) {

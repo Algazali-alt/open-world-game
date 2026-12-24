@@ -131,6 +131,7 @@ MIT licensed. Original idea, art, names and music.
 
 ## Credits
 
+- Orion red-team (cover hierarchy, GLB motion mitigation, palette safety).
 - Hero model: "Foxbound Guardian" generated with Meshy AI by the project
   owner, used under CC BY 4.0; decimated from 180,782 to 4,600 triangles
   and region-colored in-engine.

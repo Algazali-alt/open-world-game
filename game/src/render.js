@@ -1853,6 +1853,7 @@ export function createRenderer(canvas) {
         const bobY = Math.abs(Math.sin(G.player.phase)) * clamp(G.player.speed / 18, 0, 1) * 0.55;
         const hy = G.player.y + bobY;
         const scale = ult ? 5.9 : 4.9;
+        glowDisc(hx, hy + 6, hz, ult ? 30 : 20, ult ? [0.35,0.98,0.86] : [1,0.84,0.48], ult ? 0.5 : 0.34);
         const MPOS = ult ? ULT_POS : HERO_POS;
         const MIDX = ult ? ULT_IDX : HERO_IDX;
         const MCOL = ult ? ULT_COL : HERO_COL;
