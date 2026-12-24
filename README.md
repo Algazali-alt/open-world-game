@@ -37,6 +37,9 @@ assets — every polygon, note and name is produced by the code in `game/src/`:
   gather crystal blooms and ember stones, ring the summit bell, relight the
   lighthouse, and place the Atlas Heart. A gold route ribbon follows the
   road network to your objective; the Atlas map (M) and minimap track it all.
+- **Sky rings** — six rotating rings over the bay, castle and sky island;
+  fly through on griffin or glider for coins and a griffin boost. Lantern
+  light streaks reflect on the bay and lake at dusk.
 - **Griffin** — the hero's flying mount: eagle head, lion body, gold-edged
   feather wings, crystal tail tuft. Hold Space to climb, S to dive, Shift
   to boost; storm updrafts lift it and it can reach the sky island.

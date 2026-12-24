@@ -200,6 +200,11 @@ export function createGame() {
     sfx: [], stats: { distance: 0, questsDone: 0, landmarks: 1, golems: 0, fish: 0 },
     fishing: { state: 'idle', biteAt: 0, x: 0, z: 0 },
     fishInv: 0, mealUntil: 0, treasures: [], arrows: [],
+    skyRings: [
+      { x: -60, y: 120, z: 430, hitAt: -99 }, { x: -118, y: 150, z: 448, hitAt: -99 },
+      { x: -40, y: 110, z: 120, hitAt: -99 }, { x: -165, y: 150, z: -285, hitAt: -99 },
+      { x: 180, y: 105, z: -60, hitAt: -99 }, { x: 60, y: 95, z: 560, hitAt: -99 },
+    ],
     targets: [
       { x: 300, z: 470, hitAt: -99 }, { x: 340, z: 430, hitAt: -99 },
       { x: 90, z: -330, hitAt: -99 }, { x: -140, z: 470, hitAt: -99 },
@@ -877,6 +882,20 @@ export function updateGame(G, dt, input) {
     }
   }
   if (skyPhase !== 2) G.gateClaimed = false;
+  const flyingNow = p.gliding || (p.inVehicle && p.inVehicle.kind === 'griffin' && p.y > heightAt(p.x, p.z) + 4);
+  if (flyingNow) {
+    for (const ring of G.skyRings || []) {
+      if (G.elapsed - ring.hitAt < 45) continue;
+      if (dist2d(p.x, p.z, ring.x, ring.z) < 24 && Math.abs(p.y - ring.y) < 24) {
+        ring.hitAt = G.elapsed;
+        G.coins += 20;
+        G.sfx.push('checkpoint');
+        if (p.inVehicle && p.inVehicle.kind === 'griffin') p.inVehicle.speed = Math.min(p.inVehicle.speed + 26, 110);
+        burst(G, ring.x, ring.y, ring.z, [0.52,0.94,0.86], 44, 16);
+        banner(G, 'Sky ring!', '+20 coins · griffin boost');
+      }
+    }
+  }
 
   if (p.inVehicle) {
     updateVehicle(G, dt, input, p.inVehicle);

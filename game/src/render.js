@@ -1235,6 +1235,34 @@ export function createRenderer(canvas) {
       }
     }
   }
+  function drawSkyRings(G) {
+    for (const ring of G.skyRings || []) {
+      const ready = G.elapsed - ring.hitAt >= 45;
+      const col = ready ? [0.52,0.94,0.86] : [0.55,0.58,0.62];
+      for (let i = 0; i < 16; i++) {
+        const a = (i / 16) * Math.PI * 2 + elapsed * 0.9;
+        sphere(ring.x + Math.cos(a) * 17, ring.y + Math.sin(a) * 17, ring.z,
+          1.9, 1.9, 1.9, i % 4 === 0 ? [1,0.84,0.42] : col,
+          { emissive: ready, seg: 6, rings: 4, alpha: ready ? 0.96 : 0.45 });
+      }
+      if (ready) glowDisc(ring.x, ring.y, ring.z, 30, col, 0.30);
+      if (dist2d(ring.x, ring.z, G.player.x, G.player.z) < 420) {
+        const p = project([ring.x, ring.y + 24, ring.z]);
+        if (p) labels.push({ text: '⭕ sky ring', x: p[0], y: p[1], depth: p[2], small: true });
+      }
+    }
+    // lantern reflections streaking on the bay and lake
+    if (night > 0.15 || (G.timeOfDay > 17.2 && G.timeOfDay < 19.6)) {
+      const spots = [[-240, 620], [-160, 700], [-330, 560], [300, -40], [360, 20], [-90, 590]];
+      for (const [rx, rz] of spots) {
+        for (let i = 0; i < 5; i++) {
+          const wob = Math.sin(elapsed * 2.2 + i * 1.9 + rx) * 3.2;
+          sphere(rx + wob, WATER_Y + 0.7, rz + i * 9, 2.6 - i * 0.35, 0.55, 5.5,
+            [1,0.72,0.32], { seg: 6, rings: 4, alpha: 0.34 - i * 0.05, emissive: true });
+        }
+      }
+    }
+  }
   function drawSailingBoats(G) {
     const routes = [
       { cx: -330, cz: 560, r: 190, speed: 0.020, phase: 0.5, color: [0.92,0.44,0.34] },
@@ -1597,6 +1625,7 @@ export function createRenderer(canvas) {
     drawNightMarket(G);
     drawEruptionWhale(G);
     drawAtmosphere(G);
+    drawSkyRings(G);
     drawSkyIsland(G);
     drawDragon(G);
     drawTownLife(G);
