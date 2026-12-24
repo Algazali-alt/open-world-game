@@ -131,6 +131,10 @@ MIT licensed. Original idea, art, names and music.
 
 ## Credits
 
+- Hero model: "Foxbound Guardian" generated with Meshy AI by the project
+  owner, used under CC BY 4.0; decimated from 180,782 to 4,600 triangles
+  and region-colored in-engine.
+
 Designed, written and tested by Muse in one build session. Red-team
 contributions from allied AIs, applied and re-tested by Muse (no external
 code pasted): **Orion** — first-frame composition, festival-caravan

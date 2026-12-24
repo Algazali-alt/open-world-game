@@ -4,6 +4,7 @@ import {
   WORLD_R, WATER_Y, PLACES, ROADS, heightAt, groundColor, biomeAt, placeById,
   clamp, lerp, hash2, mulberry32, dist2d,
 } from './world.js';
+import { HERO_POS, HERO_IDX, HERO_COL } from './hero-mesh.js';
 
 const css = (c, a = 1) =>
   `rgba(${Math.round(clamp(c[0], 0, 1) * 255)},${Math.round(clamp(c[1], 0, 1) * 255)},${Math.round(clamp(c[2], 0, 1) * 255)},${a})`;
@@ -1845,13 +1846,31 @@ export function createRenderer(canvas) {
     if (!G.player.inVehicle) {
       shadowBlob(G.player.x, G.player.z, 3.3, Math.max(heightAt(G.player.x, G.player.z), WATER_Y));
       const ult = G.ultActive;
-      drawPerson({
-        ...G.playerLook,
-        ...(ult ? { tunic: [0.96,0.93,0.86], scarf: [1,0.82,0.40], scale: 1.38 } : {}),
-        x: G.player.x, z: G.player.z, y: G.player.y,
-        heading: G.player.heading, phase: G.player.phase, speed: G.player.speed,
-        gliding: G.player.gliding, swingAt: G.player.swingAt,
-      });
+      // Meshy GLB hero (decimated) with procedural bob/lean animation
+      {
+        const hx = G.player.x, hz = G.player.z;
+        const bobY = Math.abs(Math.sin(G.player.phase)) * clamp(G.player.speed / 18, 0, 1) * 0.55;
+        const hy = G.player.y + bobY;
+        const scale = ult ? 5.6 : 4.9;
+        const sinH = Math.sin(G.player.heading), cosH = Math.cos(G.player.heading);
+        const lean = clamp(G.player.speed / 60, 0, 0.22);
+        for (let t = 0; t < HERO_IDX.length; t += 3) {
+          const pts = [];
+          let cr = 0, cg = 0, cb = 0;
+          for (let k = 0; k < 3; k++) {
+            const vi = HERO_IDX[t + k];
+            const lx = HERO_POS[vi * 3] / 1000, ly = HERO_POS[vi * 3 + 1] / 1000, lz = HERO_POS[vi * 3 + 2] / 1000;
+            const rx = lx * cosH + lz * sinH;
+            const rz = -lx * sinH + lz * cosH;
+            pts.push([hx + rx * scale, hy + (ly + 0.95) * scale - lean * (ly + 0.95) * 2, hz + rz * scale]);
+            cr += HERO_COL[vi * 3]; cg += HERO_COL[vi * 3 + 1]; cb += HERO_COL[vi * 3 + 2];
+          }
+          const col = ult
+            ? [clamp(cr / 765 + 0.28, 0, 1), clamp(cg / 765 + 0.24, 0, 1), clamp(cb / 765 + 0.10, 0, 1)]
+            : [cr / 765, cg / 765, cb / 765];
+          pushPoly(pts, col, {});
+        }
+      }
       if (ult) {
         const px = G.player.x, py = G.player.y, pz = G.player.z;
         glowDisc(px, py + 8, pz, 26, [0.35,0.98,0.86], 0.42);
