@@ -1,7 +1,7 @@
 // Aurelia (terrain, towns, trees, people, the sail-cart) is projected,
 
 import {
-  WORLD_R, WATER_Y, PLACES, ROADS, heightAt, groundColor, biomeAt,
+  WORLD_R, WATER_Y, PLACES, ROADS, heightAt, groundColor, biomeAt, placeById,
   clamp, lerp, hash2, mulberry32, dist2d,
 } from './world.js';
 
@@ -986,6 +986,97 @@ export function createRenderer(canvas) {
     pushPoly([P(0, -24, -18), P(0, -30, -18), P(wave, -29, -52), P(wave, -23, -52)],
       [0.24,0.52,0.72], { alpha: 0.96 });
   }
+  function drawSkyIsland(G) {
+    const bob = Math.sin(elapsed * 0.35) * 4;
+    const x = -118, z = 448, y = 132 + bob;
+    cone(x, y - 52, z, 58, 54, 9, [0.52,0.46,0.44]);
+    cylinder(x, y - 4, z, 62, 58, 7, 11, [0.38,0.66,0.38], { cap: true });
+    for (let i = 0; i < 7; i++) {
+      const a = i * 0.9 + 0.4, r = 18 + (i % 3) * 15;
+      const tx = x + Math.cos(a) * r, tz = z + Math.sin(a) * r;
+      beam([tx, y + 3, tz], [tx, y + 13, tz], 1.6, [0.42,0.30,0.20]);
+      sphere(tx, y + 19, tz, 8.5, 9.5, 8.5, i % 2 ? [0.30,0.62,0.36] : [0.42,0.72,0.40], { seg: 8, rings: 5 });
+    }
+    cone(x, y + 3, z, 7, 30, 6, [0.62,0.86,1], { emissive: true });
+    glowDisc(x, y + 18, z, 34, [0.55,0.85,1], 0.35);
+    const fallTop = y - 30;
+    cylinder(x + 34, WATER_Y, z + 22, 5.5, 3.4, fallTop - WATER_Y, 8,
+      [0.62,0.88,1], { alpha: 0.55, emissive: true });
+    cylinder(x - 40, WATER_Y, z - 14, 3.6, 2.2, fallTop - 18 - WATER_Y, 7,
+      [0.62,0.88,1], { alpha: 0.42, emissive: true });
+    for (let i = 0; i < 5; i++) {
+      const ph = (elapsed * 0.5 + i * 0.2) % 1;
+      sphere(x + 34 + Math.sin(i * 7) * 6, WATER_Y + 2 + ph * 9, z + 22 + Math.cos(i * 5) * 6,
+        5 + ph * 8, 2.4 + ph * 2, 5 + ph * 8, [0.90,0.96,1], { seg: 7, rings: 4, alpha: 0.30 * (1 - ph) });
+    }
+    const p = project([x, y + 44, z]);
+    if (p && p[2] < 1400) labels.push({ text: '☁️ sky island', x: p[0], y: p[1], depth: p[2], small: true });
+  }
+  function drawDragon(G) {
+    const castle = placeById('castle');
+    const t = elapsed * 0.055 + 0.05;
+    const x = castle.x + Math.cos(t) * 235, z = castle.z + Math.sin(t) * 235;
+    const y = 225 + Math.sin(elapsed * 0.5) * 13;
+    const heading = t + Math.PI / 2;
+    const sinH = Math.sin(heading), cosH = Math.cos(heading);
+    const F = [sinH, cosH], R = [cosH, -sinH];
+    const P = (r, up, f) => [x + R[0] * r + F[0] * f, y + up, z + R[1] * r + F[1] * f];
+    const body = mix([0.20,0.16,0.34], sky.horizon, 0.22);
+    for (let i = 0; i < 6; i++) {
+      const sway = Math.sin(elapsed * 2.2 - i * 0.85) * (2 + i * 1.7);
+      sphere(...P(sway, Math.sin(elapsed * 2.2 - i * 0.7) * 1.6, 16 - i * 9),
+        6.4 - i * 0.75, 5.6 - i * 0.65, 7.5, body, { seg: 8, rings: 5 });
+    }
+    sphere(...P(0, 2.5, 27), 4.6, 4.2, 8.5, body, { seg: 8, rings: 5 });
+    for (const side of [-1,1]) {
+      cone(...P(side * 2.6, 7.5, 21), 1.1, 6.5, 4, [0.92,0.86,0.70]);
+      sphere(...P(side * 2.9, 3.6, 31), 0.85, 0.85, 0.85, [1,0.72,0.26], { emissive: true, seg: 6, rings: 4 });
+      const flap = Math.sin(elapsed * 2.6) * 15;
+      pushPoly([P(side * 4, 4, 10), P(side * 44, 13 + flap, -4), P(side * 38, 6 + flap * 0.7, -22), P(side * 5, 2, -12)],
+        mix(body, [0.62,0.30,0.52], 0.45), { alpha: 0.97 });
+      pushPoly([P(side * 4, 3.4, 2), P(side * 30, 8 + flap * 0.8, -16), P(side * 6, 1.5, -18)],
+        mix(body, [0.62,0.30,0.52], 0.30), { alpha: 0.97 });
+    }
+    const tailSway = Math.sin(elapsed * 2.2 - 5.5) * 11;
+    pushPoly([P(tailSway, 0, -38), P(tailSway - 9, 5, -52), P(tailSway + 9, 5, -52)], body, { alpha: 0.97 });
+    const p = project([x, y + 30, z]);
+    if (p && p[2] < 1500) labels.push({ text: '🐉 Aurelia dragon', x: p[0], y: p[1], depth: p[2], small: true });
+  }
+  function drawTownLife(G) {
+    const port = placeById('port');
+    const flagCols = [[0.92,0.36,0.32], [0.98,0.72,0.26], [0.30,0.66,0.86], [0.42,0.78,0.48], [0.78,0.46,0.86]];
+    for (let ring = 0; ring < 2; ring++) {
+      const radius = 34 + ring * 26, height = 17 + ring * 3;
+      const posts = 10;
+      for (let i = 0; i < posts; i++) {
+        const a0 = (i / posts) * Math.PI * 2, a1 = ((i + 1) / posts) * Math.PI * 2;
+        const p0 = [port.x + Math.cos(a0) * radius, heightAt(port.x, port.z) + height, port.z + Math.sin(a0) * radius];
+        const p1 = [port.x + Math.cos(a1) * radius, heightAt(port.x, port.z) + height, port.z + Math.sin(a1) * radius];
+        if (dist2d(p0[0], p0[2], cam.x, cam.z) > 620) continue;
+        for (let f = 0; f < 6; f++) {
+          const t0 = f / 6, t1 = (f + 0.72) / 6;
+          const sag = (t) => -Math.sin(t * Math.PI) * 3.2;
+          const wave = Math.sin(elapsed * 3.4 + f * 1.3 + i) * 0.8;
+          pushPoly([
+            [lerp(p0[0], p1[0], t0), lerp(p0[1], p1[1], t0) + sag(t0), lerp(p0[2], p1[2], t0)],
+            [lerp(p0[0], p1[0], t1), lerp(p0[1], p1[1], t1) + sag(t1), lerp(p0[2], p1[2], t1)],
+            [lerp(p0[0], p1[0], (t0 + t1) / 2) + wave, lerp(p0[1], p1[1], (t0 + t1) / 2) + sag((t0 + t1) / 2) - 3.6, lerp(p0[2], p1[2], (t0 + t1) / 2)],
+          ], flagCols[(i * 6 + f + ring) % 5]);
+        }
+      }
+    }
+    for (const b of G.world.buildings) {
+      if (b.h < 17 || hash2(b.x, b.z) < 0.45) continue;
+      if (dist2d(b.x, b.z, cam.x, cam.z) > 560) continue;
+      const baseY = heightAt(b.x, b.z) + b.h + 6;
+      for (let i = 0; i < 3; i++) {
+        const ph = (elapsed * 0.16 + hash2(b.z, i) + i * 0.33) % 1;
+        sphere(b.x + ph * 9, baseY + ph * 17, b.z + Math.sin(ph * 6 + i) * 2,
+          2 + ph * 4.5, 1.7 + ph * 3, 2 + ph * 4.5, [0.94,0.94,0.96],
+          { seg: 6, rings: 4, alpha: 0.34 * (1 - ph) });
+      }
+    }
+  }
   function drawBirds(G) {
     ctx.strokeStyle = css(mix([0.16,0.20,0.30], sky.horizon, 0.3), 0.9);
     ctx.lineWidth = 2.2;
@@ -1081,6 +1172,9 @@ export function createRenderer(canvas) {
 
     drawClouds(G);
     drawAirship(G);
+    drawSkyIsland(G);
+    drawDragon(G);
+    drawTownLife(G);
 
     for (const b of G.world.buildings) {
       if (dist2d(b.x, b.z, cam.x, cam.z) < 1150) drawBuilding(b);
@@ -1181,6 +1275,30 @@ export function createRenderer(canvas) {
       if (!v.driver && dist2d(v.x, v.z, G.player.x, G.player.z) < 26) {
         const p = project([v.x, v.y + 15, v.z]);
         if (p) labels.push({ text: v.kind === 'cart' ? '⛵ sail-cart' : v.kind === 'horse' ? '🐴 horse' : '⛵ skiff', x: p[0], y: p[1], depth: p[2], small: true });
+      }
+    }
+    if (G.fox && !G.player.inVehicle) {
+      const fox = G.fox;
+      const fy = Math.max(heightAt(fox.x, fox.z), WATER_Y);
+      const sinH = Math.sin(fox.heading), cosH = Math.cos(fox.heading);
+      const F = [sinH, cosH], R = [cosH, -sinH];
+      const P = (r, up, f) => [fox.x + R[0] * r + F[0] * f, fy + up, fox.z + R[1] * r + F[1] * f];
+      const trot = Math.sin(fox.phase) * clamp(fox.speed / 20, 0, 1) * 0.9;
+      shadowBlob(fox.x, fox.z, 2.2, fy);
+      sphere(fox.x, fy + 2.5, fox.z, 1.45, 1.35, 2.6, [0.92,0.52,0.24], { seg: 8, rings: 5 });
+      sphere(...P(0, 3.6, 2.9), 1.15, 1.1, 1.5, [0.94,0.56,0.26], { seg: 7, rings: 5 });
+      cone(...P(0, 3.1, 4.6), 0.62, 1.7, 5, [0.97,0.92,0.86]);
+      for (const side of [-1,1]) {
+        cone(...P(side * 0.75, 5.0, 2.5), 0.5, 1.7, 4, [0.86,0.44,0.20]);
+        beam(P(side * 0.8, 1.9, 1.7), P(side * 0.8, 0.1, 1.7 + trot * side), 0.42, [0.80,0.40,0.18]);
+        beam(P(side * 0.8, 1.9, -1.8), P(side * 0.8, 0.1, -1.8 - trot * side), 0.42, [0.80,0.40,0.18]);
+      }
+      const wag = Math.sin(elapsed * 5.5) * 0.9;
+      beam(P(0, 3.0, -2.5), P(wag, 4.6, -5.4), 1.05, [0.94,0.56,0.26]);
+      sphere(...P(wag, 4.9, -5.8), 0.95, 0.95, 0.95, [0.98,0.94,0.88], { seg: 6, rings: 4 });
+      if (dist2d(fox.x, fox.z, G.player.x, G.player.z) < 90) {
+        const p = project([fox.x, fy + 8.5, fox.z]);
+        if (p) labels.push({ text: '🦊 Pip', x: p[0], y: p[1], depth: p[2], small: true });
       }
     }
     for (const g of G.golems || []) {

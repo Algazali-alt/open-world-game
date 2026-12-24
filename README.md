@@ -37,6 +37,12 @@ assets — every polygon, note and name is produced by the code in `game/src/`:
   gather crystal blooms and ember stones, ring the summit bell, relight the
   lighthouse, and place the Atlas Heart. A gold route ribbon follows the
   road network to your objective; the Atlas map (M) and minimap track it all.
+- **Sky spectacle** — a floating island with twin waterfalls pours into the
+  bay west of Port Aurelia, a dragon circles Castle Veyra with slow wing
+  beats, and the airship drifts over it all. Festival bunting flutters over
+  the market plaza and chimney smoke curls from the rooftops.
+- **Pip the fox** — a small companion trots at your heel everywhere on foot,
+  tail wagging, and waits when you take a cart, horse or skiff.
 - **Living details** — a festival caravan of three lantern carts rolling
   the port-to-castle road (🎪 on the minimap), 27 townsfolk who wander and
   talk, collectible shards

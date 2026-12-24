@@ -77,6 +77,8 @@ function stageShot(name) {
     horse.y = heightAt(horse.x, horse.z) + 0.4;
     const golem = G.golems[0];
     golem.x = 142; golem.z = 598; golem.heading = 2.4; golem.hp = 2;
+    G.fox.x = 196; G.fox.z = 640; G.fox.heading = -2.2;
+    G.foxFrozen = true;
     G.camera = { yaw: -2.52, pitch: 0.15, dist: 34 };
     refreshObjective(G);
   } else if (name === 'map') {

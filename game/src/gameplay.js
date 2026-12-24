@@ -181,6 +181,7 @@ export function createGame() {
       { id: 'horse-mill', kind: 'horse', x: 402, z: 228, y: 0, heading: 0.6, speed: 0, wheelSpin: 0, phase: 4, color: [0.30,0.26,0.28], driver: false },
     ],
     golems: [], attackCooldown: 0,
+    fox: { x: port.x + 14, z: port.z + 52, heading: 0, phase: 0, speed: 0 },
     npcs: [],
     animals: [],
     birds: [],
@@ -712,6 +713,26 @@ function updateGolems(G, dt) {
   }
 }
 
+function updateFox(G, dt) {
+  const p = G.player, fox = G.fox;
+  if (!fox || G.foxFrozen) return;
+  const tx = p.x - Math.sin(p.heading) * 11 + Math.cos(p.heading) * 6;
+  const tz = p.z - Math.cos(p.heading) * 11 - Math.sin(p.heading) * 6;
+  const d = dist2d(fox.x, fox.z, tx, tz);
+  if (d > 130 || p.inVehicle) {
+    fox.x = tx; fox.z = tz; fox.speed = 0;
+    return;
+  }
+  if (d > 3.5) {
+    const speed = clamp(d * 1.9, 9, 46);
+    fox.heading = angleLerp(fox.heading, Math.atan2(tx - fox.x, tz - fox.z), clamp(dt * 7, 0, 1));
+    fox.x += Math.sin(fox.heading) * speed * dt;
+    fox.z += Math.cos(fox.heading) * speed * dt;
+    fox.phase += dt * speed * 0.85;
+    fox.speed = speed;
+  } else fox.speed = 0;
+}
+
 const CLIMB_SPOTS = [
   ['lighthouse', 62], ['castle', 54], ['observatory', 40],
   ['eldertree', 58], ['millbrook', 36], ['port', 44],
@@ -855,6 +876,7 @@ export function updateGame(G, dt, input) {
 
   updateNpcs(G, dt);
   updateGolems(G, dt);
+  updateFox(G, dt);
   updateCaravan(G, dt);
   updateAnimals(G, dt);
   updateBirds(G);
