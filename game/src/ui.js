@@ -225,8 +225,15 @@ function drawMinimap(ctx, G, W) {
   for (const v of G.vehicles) {
     const [mx, my] = toMini(v.x, v.z);
     if (Math.hypot(mx - cx, my - cy) > r - 8) continue;
-    ctx.fillStyle = '#7ee2ff';
+    ctx.fillStyle = v.kind === 'horse' ? '#ffb36b' : '#7ee2ff';
     ctx.beginPath(); ctx.arc(mx, my, 3.6, 0, Math.PI * 2); ctx.fill();
+  }
+  for (const g of G.golems || []) {
+    if (g.hp <= 0) continue;
+    const [mx, my] = toMini(g.x, g.z);
+    if (Math.hypot(mx - cx, my - cy) > r - 8) continue;
+    ctx.fillStyle = '#ff6b5e';
+    ctx.beginPath(); ctx.arc(mx, my, 4.2, 0, Math.PI * 2); ctx.fill();
   }
   if (G.caravan && G.caravan.carts.length) {
     const lead = G.caravan.carts[0];
@@ -477,9 +484,10 @@ function drawHelp(ctx, W, H) {
     ['W A S D', 'Walk / drive (camera-relative)'],
     ['Mouse drag', 'Orbit the camera · wheel zooms'],
     ['Shift', 'Sprint (stamina)'],
-    ['Space', 'Jump · hold falling to glide'],
+    ['Space', 'Jump · hold falling to glide · W+Space climbs towers'],
+    ['J', 'Swing — shatter stone golems'],
     ['F', 'Talk · light · ring · place'],
-    ['E', 'Drive a sail-cart or skiff / hop off'],
+    ['E', 'Drive cart/skiff · ride horse / hop off'],
     ['M', 'Atlas map (click = waypoint)'],
     ['Tab', 'Task log'],
     ['T', 'Wait — pass time to dawn / dusk'],
@@ -530,7 +538,7 @@ function drawTitle(ctx, G, ui, W, H, mouse) {
   ctx.shadowBlur = 0;
   ctx.font = '600 17px "Trebuchet MS", sans-serif';
   ctx.fillStyle = 'rgba(234,246,255,0.92)';
-  ctx.fillText('12 landmarks · 12 linked tasks · sail-carts, skiff, gliding cape · day & night', W / 2, H * 0.16 + 180);
+  ctx.fillText('12 landmarks · 12 linked tasks · carts, skiff, horses, golems, gliding cape', W / 2, H * 0.16 + 180);
   for (const b of titleButtons(W, H, ui.hasSave)) {
     const hover = mouse && mouse.x >= b.x && mouse.x <= b.x + b.w && mouse.y >= b.y && mouse.y <= b.y + b.h;
     panel(ctx, b.x, b.y, b.w, b.h, 27, hover ? 'rgba(255,211,77,0.92)' : 'rgba(7,27,37,0.82)');
@@ -574,7 +582,10 @@ export function drawUI(ctx, G, ui, W, H, mouse) {
     ctx.fillText(G.dialogue.name, x + 24, y + 34);
     ctx.font = '600 17.5px "Trebuchet MS", sans-serif';
     ctx.fillStyle = '#eaf6ff';
-    wrapText(ctx, G.dialogue.text, x + 24, y + 62, w - 48, 23, 2);
+    const shown = G.dialogue.started === undefined
+      ? G.dialogue.text
+      : G.dialogue.text.slice(0, Math.floor((G.elapsed - G.dialogue.started) * 58));
+    wrapText(ctx, shown, x + 24, y + 62, w - 48, 23, 2);
   }
   if (G.toast && G.elapsed < G.toast.until) {
     ctx.font = '800 19px "Trebuchet MS", sans-serif';

@@ -23,10 +23,15 @@ assets — every polygon, note and name is produced by the code in `game/src/`:
 - **Biomes** — harbour city, wheat fields, pine forest, crystal hollow,
   snow range, dune desert, basalt volcano, beaches and a lagoon, all under a
   full day/night cycle with drifting clouds, rain, snow and sand wind.
-- **Cross it your way** — on foot (walk, sprint, jump, swim), by three
-  drivable sail-carts, by skiff across the bay and the lake, or gliding on
-  your scarf-cape from any cliff (hold Space while falling). An airship
-  circles overhead; deer flee, sheep graze, birds flock.
+- **Cross it your way** — on foot (walk, sprint, jump, swim, climb towers
+  with W+Space), by three drivable sail-carts, by galloping horse, by skiff
+  across the bay and the lake, or gliding on your scarf-cape from any cliff
+  or rooftop (hold Space while falling). An airship circles overhead; deer
+  flee, sheep graze, birds flock.
+- **Stone golems** — six rock guardians with glowing cores stalk the ruins,
+  grove, camp, castle road, Eldertree and observatory. They chase, slam the
+  ground hard enough to knock you back, and shatter after three sword swings
+  (J) for 25 coins — red dots on the minimap warn you first.
 - **12 linked tasks** — gather sun shards, deliver parcels across the island,
   light the harbour beacons, race the Mirror Lake circuit against the clock,
   gather crystal blooms and ember stones, ring the summit bell, relight the
@@ -47,7 +52,7 @@ node serve.ts
 
 Any static server pointed at `game/` works too; the game makes no network
 requests. Controls: **WASD** move/drive, **mouse drag** orbit, **wheel** zoom,
-**Shift** sprint, **Space** jump, **F** talk/interact, **E** drive,
+**Shift** sprint, **Space** jump/glide/climb, **J** swing, **F** talk/interact, **E** drive/ride,
 **M** map, **Tab** task log, **T** wait for dawn/dusk, **N** mute.
 
 ## Handing in (make.fun)

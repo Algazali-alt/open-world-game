@@ -2,7 +2,7 @@
 
 import { createRenderer } from './render.js';
 import {
-  createGame, updateGame, interact, toggleVehicle, loadGame, resetGame,
+  createGame, updateGame, interact, toggleVehicle, attack, loadGame, resetGame,
   refreshObjective, toast, banner,
 } from './gameplay.js';
 import { createUI, drawUI, titleButtons, mapClickToWorld } from './ui.js';
@@ -72,6 +72,11 @@ function stageShot(name) {
     cart.y = heightAt(cart.x, cart.z) + 0.4;
     const mayor = G.npcs.find((n) => n.id === 'mayor');
     mayor.x = 171; mayor.z = 656; mayor.heading = 0.18;
+    const horse = G.vehicles.find((v) => v.kind === 'horse');
+    horse.x = 150; horse.z = 642; horse.heading = -2.95;
+    horse.y = heightAt(horse.x, horse.z) + 0.4;
+    const golem = G.golems[0];
+    golem.x = 142; golem.z = 598; golem.heading = 2.4; golem.hp = 2;
     G.camera = { yaw: -2.52, pitch: 0.15, dist: 34 };
     refreshObjective(G);
   } else if (name === 'map') {
@@ -117,7 +122,7 @@ function stageShot(name) {
     G.dialogue = {
       name: 'Noor Gullspire',
       text: 'The beam sweeps the bay again. Keeper Sable holds the Atlas Heart at Castle Veyra — it is time, cartographer.',
-      until: 1e9,
+      started: -10, until: 1e9,
     };
     G.camera = { yaw: -2.20, pitch: 0.20, dist: 52 };
     refreshObjective(G);
@@ -155,6 +160,7 @@ window.addEventListener('keydown', (e) => {
   switch (e.code) {
     case 'KeyF': if (!ui.showMap && !ui.showLog && !ui.paused) interact(G); break;
     case 'KeyE': if (!ui.showMap && !ui.showLog && !ui.paused) toggleVehicle(G); break;
+    case 'KeyJ': case 'KeyX': if (!ui.showMap && !ui.showLog && !ui.paused) attack(G); break;
     case 'KeyM': ui.showMap = !ui.showMap; ui.showLog = false; audio.play('click'); break;
     case 'Tab': ui.showLog = !ui.showLog; ui.showMap = false; audio.play('click'); break;
     case 'KeyH': ui.showHelp = !ui.showHelp; break;

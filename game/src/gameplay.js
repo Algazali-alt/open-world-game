@@ -176,7 +176,11 @@ export function createGame() {
       { id: 'cart-mill', kind: 'cart', x: 408, z: 196, y: 0, heading: 2.4, speed: 0, wheelSpin: 0, color: [0.24,0.52,0.72], driver: false },
       { id: 'cart-dune', kind: 'cart', x: 492, z: 452, y: 0, heading: 0.9, speed: 0, wheelSpin: 0, color: [0.92,0.62,0.22], driver: false },
       { id: 'skiff', kind: 'boat', x: port.x - 24, z: port.z + 168, y: WATER_Y, heading: 3.0, speed: 0, wheelSpin: 0, color: [0.30,0.64,0.46], driver: false },
+      { id: 'horse-port', kind: 'horse', x: port.x + 58, z: port.z + 18, y: 0, heading: 2.2, speed: 0, wheelSpin: 0, phase: 0, color: [0.52,0.34,0.20], driver: false },
+      { id: 'horse-farm', kind: 'horse', x: 268, z: 452, y: 0, heading: -1.1, speed: 0, wheelSpin: 0, phase: 2, color: [0.88,0.84,0.78], driver: false },
+      { id: 'horse-mill', kind: 'horse', x: 402, z: 228, y: 0, heading: 0.6, speed: 0, wheelSpin: 0, phase: 4, color: [0.30,0.26,0.28], driver: false },
     ],
+    golems: [], attackCooldown: 0,
     npcs: [],
     animals: [],
     birds: [],
@@ -190,7 +194,7 @@ export function createGame() {
     discovered: new Set(['port']),
     dialogue: null, toast: null, banner: null,
     prompt: null, waypoint: null,
-    sfx: [], stats: { distance: 0, questsDone: 0, landmarks: 1 },
+    sfx: [], stats: { distance: 0, questsDone: 0, landmarks: 1, golems: 0 },
     finished: false, saveTimer: 0, interactCooldown: 0,
   };
   for (const v of G.vehicles) v.y = v.kind === 'boat' ? WATER_Y : heightAt(v.x, v.z);
@@ -237,6 +241,18 @@ export function createGame() {
       phase: rand() * 6, wait: rand() * 3, tx: x, tz: z, grazing: false,
     });
   }
+  const golemSpots = [
+    ['ruins', 30, 40], ['grove', -24, 30], ['camp', 42, -18],
+    ['castle', -38, 74], ['eldertree', 34, -26], ['observatory', 30, 44],
+  ];
+  golemSpots.forEach(([placeId, dx, dz], i) => {
+    const spot = placeById(placeId);
+    G.golems.push({
+      id: 'golem-' + i, x: spot.x + dx, z: spot.z + dz,
+      homeX: spot.x + dx, homeZ: spot.z + dz, heading: rand() * 6.28,
+      hp: 3, phase: rand() * 6, slamAt: 0, hurtAt: -9, respawnAt: 0, speed: 0,
+    });
+  });
   for (let flock = 0; flock < 3; flock++) {
     for (let i = 0; i < 7; i++) {
       G.birds.push({ flock, offset: i, phase: rand() * 6.28, x: 0, y: 150, z: 0 });
@@ -295,7 +311,7 @@ export function burst(G, x, y, z, color, n = 26, power = 15) {
   }
 }
 function say(G, npc, text) {
-  G.dialogue = { name: npc.name, text, until: G.elapsed + 6.5 };
+  G.dialogue = { name: npc.name, text, started: G.elapsed, until: G.elapsed + 6.5 };
   G.sfx.push('talk');
 }
 function completeQuest(G) {
@@ -480,7 +496,7 @@ export function toggleVehicle(G) {
     p.y = Math.max(heightAt(p.x, p.z), WATER_Y);
     p.inVehicle = null;
     G.sfx.push('exit');
-    toast(G, v.kind === 'cart' ? 'You hop off the sail-cart' : 'You step ashore', '', 1.8);
+    toast(G, v.kind === 'cart' ? 'You hop off the sail-cart' : v.kind === 'horse' ? 'You slide off the horse' : 'You step ashore', '', 1.8);
     return;
   }
   let best = null, bestD = 30;
@@ -492,7 +508,7 @@ export function toggleVehicle(G) {
     best.driver = true;
     p.inVehicle = best;
     G.sfx.push('enter');
-    toast(G, best.kind === 'cart' ? 'Sail-cart — W/S drive, A/D steer, E to hop off' : 'Skiff — W/S sail, A/D steer, E to step ashore', '', 3.4);
+    toast(G, best.kind === 'cart' ? 'Sail-cart — W/S drive, A/D steer, E to hop off' : best.kind === 'horse' ? 'Horse — W gallop, A/D steer, Shift sprint, E to dismount' : 'Skiff — W/S sail, A/D steer, E to step ashore', '', 3.4);
   }
 }
 
@@ -625,9 +641,95 @@ function angleLerp(a, b, t) {
   return a + d * t;
 }
 
+export function attack(G) {
+  const p = G.player;
+  if (G.attackCooldown > 0 || p.inVehicle || p.swimming) return;
+  G.attackCooldown = 0.45;
+  p.swingAt = G.elapsed;
+  G.sfx.push('swing');
+  const fx = Math.sin(p.heading), fz = Math.cos(p.heading);
+  for (let i = 0; i < 7; i++) {
+    const a = p.heading - 0.9 + i * 0.3;
+    G.particles.push({
+      x: p.x + Math.sin(a) * 8, y: p.y + 5.5, z: p.z + Math.cos(a) * 8,
+      vx: Math.sin(a) * 16, vy: 1.5, vz: Math.cos(a) * 16,
+      life: 0.28, maxLife: 0.28, size: 1.15, color: [1,0.94,0.80], gravity: 0, alpha: 0.85,
+    });
+  }
+  for (const g of G.golems) {
+    if (g.hp <= 0) continue;
+    const dx = g.x - p.x, dz = g.z - p.z;
+    const d = Math.hypot(dx, dz);
+    if (d > 21 || (dx * fx + dz * fz) / (d || 1) < 0.25) continue;
+    g.hp -= 1;
+    g.hurtAt = G.elapsed;
+    g.x += (dx / (d || 1)) * 5; g.z += (dz / (d || 1)) * 5;
+    burst(G, g.x, heightAt(g.x, g.z) + 9, g.z, [0.72,0.68,0.62], 20, 13);
+    G.sfx.push('bump');
+    if (g.hp <= 0) {
+      g.respawnAt = G.elapsed + 100;
+      G.coins += 25;
+      G.stats.golems = (G.stats.golems || 0) + 1;
+      burst(G, g.x, heightAt(g.x, g.z) + 8, g.z, [1,0.72,0.30], 46, 20);
+      banner(G, 'Stone golem shattered', '+25 coins. The old road breathes again.');
+      G.sfx.push('beacon');
+    } else {
+      toast(G, `Golem cracked (${g.hp} hits left)`, 'Keep swinging, cartographer.', 1.8);
+    }
+  }
+}
+
+function updateGolems(G, dt) {
+  const p = G.player;
+  for (const g of G.golems) {
+    if (g.hp <= 0) {
+      if (G.elapsed >= g.respawnAt) { g.hp = 3; g.x = g.homeX; g.z = g.homeZ; }
+      continue;
+    }
+    const d = dist2d(g.x, g.z, p.x, p.z);
+    const homeD = dist2d(g.x, g.z, g.homeX, g.homeZ);
+    let tx = null, tz = null, speed = 0;
+    if (d < 78 && !p.inVehicle) { tx = p.x; tz = p.z; speed = 10.5; }
+    else if (homeD > 8) { tx = g.homeX; tz = g.homeZ; speed = 6; }
+    if (tx !== null && d > 10.5) {
+      g.heading = angleLerp(g.heading, Math.atan2(tx - g.x, tz - g.z), clamp(dt * 3.2, 0, 1));
+      g.x += Math.sin(g.heading) * speed * dt;
+      g.z += Math.cos(g.heading) * speed * dt;
+      g.phase += dt * speed * 0.42;
+      g.speed = speed;
+    } else g.speed = 0;
+    if (d < 12.5 && !p.inVehicle && G.elapsed - g.slamAt > 1.7) {
+      g.slamAt = G.elapsed;
+      burst(G, g.x, heightAt(g.x, g.z) + 2, g.z, [0.80,0.72,0.58], 30, 15);
+      G.sfx.push('bump');
+      if (dist2d(g.x, g.z, p.x, p.z) < 14 && p.grounded) {
+        G.hearts = Math.max(0.5, G.hearts - 0.75);
+        const dx = p.x - g.x, dz = p.z - g.z, dd = Math.hypot(dx, dz) || 1;
+        p.x += (dx / dd) * 13; p.z += (dz / dd) * 13;
+        toast(G, 'Golem slam!', 'Jump the shockwave or keep your distance.', 2.2);
+      }
+    }
+  }
+}
+
+const CLIMB_SPOTS = [
+  ['lighthouse', 62], ['castle', 54], ['observatory', 40],
+  ['eldertree', 58], ['millbrook', 36], ['port', 44],
+];
+function climbSpotNear(p) {
+  for (const [id, top] of CLIMB_SPOTS) {
+    const spot = placeById(id);
+    if (dist2d(p.x, p.z, spot.x, spot.z) < 34) {
+      return { spot, topY: heightAt(spot.x, spot.z) + top };
+    }
+  }
+  return null;
+}
+
 export function updateGame(G, dt, input) {
   G.elapsed += dt;
   G.interactCooldown = Math.max(0, G.interactCooldown - dt);
+  G.attackCooldown = Math.max(0, (G.attackCooldown || 0) - dt);
   G.timeOfDay = (G.timeOfDay + dt / 20) % 24;             // a full day in 8 minutes
   G.weatherTimer -= dt;
   if (G.weatherTimer <= 0) {
@@ -687,10 +789,27 @@ export function updateGame(G, dt, input) {
     const r = Math.hypot(p.x, p.z);
     if (r > 1010) { p.x *= 1010 / r; p.z *= 1010 / r; }
     const ground = Math.max(heightAt(p.x, p.z), p.swimming ? WATER_Y - 0.6 : -50);
-    if (input.jump && p.grounded && !p.swimming) {
+    const climbSpot = !p.swimming ? climbSpotNear(p) : null;
+    p.climbing = !!(climbSpot && input.jump && input.forward && G.stamina > 0.02
+      && p.y < climbSpot.topY - 1);
+    if (p.climbing) {
+      G.stamina = clamp(G.stamina - dt * 0.14, 0, 1);
+      p.x = lerp(p.x, climbSpot.spot.x, clamp(dt * 1.6, 0, 1));
+      p.z = lerp(p.z, climbSpot.spot.z, clamp(dt * 1.6, 0, 1));
+      p.speed = 0;
+      p.vy = 0;
+      p.y = Math.min(climbSpot.topY, p.y + dt * 11);
+      p.grounded = false;
+      p.gliding = false;
+      p.phase += dt * 7;
+      if (p.y >= climbSpot.topY - 0.5 && !p.climbToastAt || G.elapsed - (p.climbToastAt || -99) > 30) {
+        p.climbToastAt = G.elapsed;
+        toast(G, 'You climb the ' + climbSpot.spot.name, 'Hold Space to glide off the top.', 3);
+      }
+    } else if (input.jump && p.grounded && !p.swimming) {
       p.vy = 25; p.grounded = false; G.sfx.push('jump');
     }
-    p.gliding = !p.grounded && !p.swimming && input.jump && p.vy < 3
+    p.gliding = !p.climbing && !p.grounded && !p.swimming && input.jump && p.vy < 3
       && p.y - ground > 7 && G.stamina > 0.02;
     if (p.gliding) {
       G.stamina = clamp(G.stamina - dt * 0.18, 0, 1);
@@ -703,10 +822,10 @@ export function updateGame(G, dt, input) {
           color: [1,0.92,0.78], gravity: 0, alpha: 0.65,
         });
       }
-    } else {
+    } else if (!p.climbing) {
       p.vy -= 62 * dt;
     }
-    p.y += p.vy * dt;
+    if (!p.climbing) p.y += p.vy * dt;
     if (p.y <= ground) {
       if (!p.grounded && p.vy < -26) G.sfx.push('land');
       p.y = ground; p.vy = 0; p.grounded = true; p.gliding = false;
@@ -735,6 +854,7 @@ export function updateGame(G, dt, input) {
   }
 
   updateNpcs(G, dt);
+  updateGolems(G, dt);
   updateCaravan(G, dt);
   updateAnimals(G, dt);
   updateBirds(G);
@@ -751,9 +871,17 @@ export function updateGame(G, dt, input) {
   }
   if (G.particles.length > 900) G.particles.splice(0, G.particles.length - 900);
 
-  const nearVehicle = !p.inVehicle && G.vehicles.some((v) => dist2d(p.x, p.z, v.x, v.z) < 30);
+  const nearVehicle = !p.inVehicle
+    ? G.vehicles.find((v) => dist2d(p.x, p.z, v.x, v.z) < 30) : null;
+  const nearGolem = !p.inVehicle
+    && G.golems.some((g) => g.hp > 0 && dist2d(p.x, p.z, g.x, g.z) < 34);
   const inter = nearestInteractable(G);
-  G.prompt = inter ? inter.label : nearVehicle ? 'E — Drive' : p.inVehicle ? 'E — Hop off' : null;
+  G.prompt = inter ? inter.label
+    : nearGolem ? 'J — Swing at the golem'
+    : nearVehicle ? (nearVehicle.kind === 'horse' ? 'E — Ride horse' : 'E — Drive')
+    : p.inVehicle ? 'E — Hop off'
+    : climbSpotNear(p) && p.grounded ? 'Hold W + Space — Climb'
+    : null;
   G.routeTimer -= dt;
   if (G.routeTimer <= 0) {
     G.routeTimer = 0.6;
@@ -780,8 +908,8 @@ export function updateGame(G, dt, input) {
 }
 
 function updateVehicle(G, dt, input, v) {
-  const accel = v.kind === 'cart' ? 30 : 20;
-  const maxSpeed = v.kind === 'cart' ? 62 : 44;
+  const accel = v.kind === 'cart' ? 30 : v.kind === 'horse' ? 36 : 20;
+  const maxSpeed = v.kind === 'cart' ? 62 : v.kind === 'horse' ? (input.sprint ? 56 : 42) : 44;
   if (input.forward) v.speed += accel * dt;
   else if (input.back) v.speed -= (v.speed > 2 ? 46 : 15) * dt;
   else v.speed = lerp(v.speed, 0, clamp(dt * (v.kind === 'boat' ? 0.35 : 0.55), 0, 1));
@@ -798,11 +926,11 @@ function updateVehicle(G, dt, input, v) {
   const nx = v.x + Math.sin(v.heading) * v.speed * dt;
   const nz = v.z + Math.cos(v.heading) * v.speed * dt;
   const groundNext = heightAt(nx, nz);
-  const blocked = v.kind === 'cart' ? groundNext < WATER_Y + 0.4 : groundNext > WATER_Y + 1.1;
+  const blocked = v.kind === 'boat' ? groundNext > WATER_Y + 1.1 : groundNext < WATER_Y + 0.4;
   if (blocked && Math.abs(v.speed) > 3) {
     v.speed *= -0.18;
     G.sfx.push('bump');
-    toast(G, v.kind === 'cart' ? 'The sail-cart will not swim' : 'Too shallow for the skiff', '', 2.2);
+    toast(G, v.kind === 'cart' ? 'The sail-cart will not swim' : v.kind === 'horse' ? 'Your horse will not swim' : 'Too shallow for the skiff', '', 2.2);
   } else if (!blocked) {
     G.stats.distance += Math.abs(v.speed) * dt;
     v.x = nx; v.z = nz;
@@ -812,6 +940,7 @@ function updateVehicle(G, dt, input, v) {
   if (r > 1005) { v.x *= 1005 / r; v.z *= 1005 / r; }
   v.y = v.kind === 'boat' ? WATER_Y : heightAt(v.x, v.z) + 0.4;
   v.wheelSpin += (v.speed * dt) / 2.6;
+  if (v.kind === 'horse') v.phase += dt * Math.abs(v.speed) * 0.34;
   if (Math.abs(v.speed) > 13 && Math.random() < dt * (v.kind === 'boat' ? 34 : 22)) {
     const back = v.kind === 'boat' ? 9 : 6;
     G.particles.push({

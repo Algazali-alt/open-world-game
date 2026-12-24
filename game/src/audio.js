@@ -126,6 +126,7 @@ export function createAudio() {
         tone(f, { type: 'triangle', dur: 2.4, vol: 0.15, when: i * 0.17 }));
       for (let i = 0; i < 5; i++) noise({ dur: 0.8, vol: 0.09, low: 900, high: 4200, when: 0.5 + i * 0.42 });
     },
+    swing() { noise({ dur: 0.18, vol: 0.10, low: 900, high: 3800 }); },
     click() { tone(740, { type: 'triangle', dur: 0.1, vol: 0.09 }); },
   };
 

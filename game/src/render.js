@@ -429,6 +429,67 @@ export function createRenderer(canvas) {
     }
   }
 
+  function drawHorse(v, G) {
+    const y = heightAt(v.x, v.z) + 0.4;
+    const sinH = Math.sin(v.heading), cosH = Math.cos(v.heading);
+    const F = [sinH, cosH], R = [cosH, -sinH];
+    const P = (r, up, f) => [v.x + R[0] * r + F[0] * f, y + up, v.z + R[1] * r + F[1] * f];
+    const gallop = clamp(Math.abs(v.speed) / 40, 0, 1);
+    const bob = Math.sin(v.phase * 2) * 0.55 * gallop;
+    shadowBlob(v.x, v.z, 5.2, y);
+    sphere(v.x, y + 6.4 + bob, v.z, 2.5, 2.5, 5.4, v.color, { seg: 9, rings: 6 });
+    beam(P(0, 7.4 + bob, 4.4), P(0, 10.6 + bob, 6.6), 1.7, v.color);
+    sphere(...P(0, 11.0 + bob, 7.8), 1.25, 1.35, 2.3, v.color, { seg: 8, rings: 5 });
+    beam(P(0, 12.2 + bob, 5.4), P(0, 8.6 + bob, 3.4), 0.85, [0.22,0.16,0.12]);
+    for (const side of [-1,1]) {
+      cone(...P(side * 0.8, 12.3 + bob, 6.6), 0.42, 1.5, 4, scaleC(v.color, 0.85));
+      sphere(...P(side * 1.05, 11.3 + bob, 8.6), 0.34, 0.34, 0.34, [0.10,0.08,0.08], { seg: 6, rings: 4 });
+    }
+    const swing = Math.sin(v.phase) * (0.4 + gallop * 2.6);
+    for (const [r, f, ph] of [[-1.4, 3.6, swing], [1.4, 3.6, -swing], [-1.4, -3.8, -swing], [1.4, -3.8, swing]]) {
+      beam(P(r, 5.2 + bob, f), P(r, 0.2, f + ph), 0.72, scaleC(v.color, 0.88));
+    }
+    beam(P(0, 7.6 + bob, -5.2), P(0, 3.4 + bob, -7.0), 0.8, [0.22,0.16,0.12]);
+    box(...P(0, 8.9 + bob, -0.4), 4.4, 1.1, 4.6, v.heading, [0.72,0.30,0.26]);
+    box(...P(0, 9.6 + bob, -0.4), 3.4, 0.9, 3.2, v.heading, [0.48,0.32,0.18]);
+    if (v.driver) {
+      const dp = P(0, 10.0 + bob, -0.4);
+      drawPerson({ ...G.playerLook, x: dp[0], z: dp[2], y: dp[1], heading: v.heading, phase: v.phase, speed: Math.abs(v.speed), sitting: true });
+    }
+  }
+
+  function drawGolem(g, G) {
+    if (g.hp <= 0) return;
+    const y = heightAt(g.x, g.z);
+    const sinH = Math.sin(g.heading), cosH = Math.cos(g.heading);
+    const F = [sinH, cosH], R = [cosH, -sinH];
+    const P = (r, up, f) => [g.x + R[0] * r + F[0] * f, y + up, g.z + R[1] * r + F[1] * f];
+    const rock = G.elapsed - g.hurtAt < 0.18 ? [0.96,0.62,0.42] : [0.46,0.47,0.50];
+    const dark = scaleC(rock, 0.78);
+    const stomp = Math.sin(g.phase) * clamp(g.speed / 10, 0, 1);
+    const slam = clamp(1 - (G.elapsed - g.slamAt) * 2.4, 0, 1);
+    shadowBlob(g.x, g.z, 7.5, y);
+    for (const side of [-1,1]) {
+      beam(P(side * 2.6, 6.5, stomp * side * 1.6), P(side * 3.0, 0.2, stomp * side * 3.2), 2.5, dark);
+      sphere(...P(side * 3.0, 0.9, stomp * side * 3.2 + 0.8), 2.1, 1.1, 2.6, dark, { seg: 7, rings: 4 });
+    }
+    sphere(g.x, y + 10.5, g.z, 5.6, 5.2, 4.6, rock, { seg: 9, rings: 6 });
+    sphere(...P(0, 16.8, 0.4), 3.1, 2.9, 3.0, rock, { seg: 8, rings: 5 });
+    for (const side of [-1,1]) {
+      sphere(...P(side * 1.25, 17.3, 3.0), 0.52, 0.52, 0.52, [1,0.55,0.16], { emissive: true, seg: 6, rings: 4 });
+      const raise = slam * 7 - stomp * side * 1.8;
+      beam(P(side * 5.6, 13.5, 0), P(side * 8.2, 8.5 + raise, 1.6), 2.7, rock);
+      sphere(...P(side * 8.4, 7.6 + raise, 1.9), 2.5, 2.5, 2.5, dark, { seg: 7, rings: 5 });
+      cone(...P(side * 3.4, 15.6, -1.4), 1.5, 4.6, 5, dark);
+    }
+    sphere(...P(0, 11.2, 4.3), 1.5, 1.5, 0.8, [1,0.62,0.18], { emissive: true, seg: 8, rings: 5 });
+    glowDisc(g.x, y + 11.2, g.z, 8, [1,0.60,0.20], 0.30);
+    for (let i = 0; i < 3; i++) {
+      sphere(...P((i - 1) * 2.2, 21.6, 0), 0.72, 0.72, 0.72,
+        i < g.hp ? [1,0.72,0.26] : [0.30,0.30,0.32], { emissive: i < g.hp, seg: 6, rings: 4 });
+    }
+  }
+
   function drawBuilding(b) {
     const y = (b.y ?? heightAt(b.x, b.z)) - 1.2;
     const d = dist2d(b.x, b.z, cam.x, cam.z);
@@ -1114,10 +1175,20 @@ export function createRenderer(canvas) {
     }
     for (const v of G.vehicles) {
       if (dist2d(v.x, v.z, cam.x, cam.z) > 900) continue;
-      if (v.kind === 'cart') drawCart(v, G); else drawBoat(v, G);
+      if (v.kind === 'cart') drawCart(v, G);
+      else if (v.kind === 'horse') drawHorse(v, G);
+      else drawBoat(v, G);
       if (!v.driver && dist2d(v.x, v.z, G.player.x, G.player.z) < 26) {
         const p = project([v.x, v.y + 15, v.z]);
-        if (p) labels.push({ text: v.kind === 'cart' ? '⛵ sail-cart' : '⛵ skiff', x: p[0], y: p[1], depth: p[2], small: true });
+        if (p) labels.push({ text: v.kind === 'cart' ? '⛵ sail-cart' : v.kind === 'horse' ? '🐴 horse' : '⛵ skiff', x: p[0], y: p[1], depth: p[2], small: true });
+      }
+    }
+    for (const g of G.golems || []) {
+      if (g.hp <= 0 || dist2d(g.x, g.z, cam.x, cam.z) > 900) continue;
+      drawGolem(g, G);
+      if (dist2d(g.x, g.z, G.player.x, G.player.z) < 150) {
+        const p = project([g.x, heightAt(g.x, g.z) + 25, g.z]);
+        if (p) labels.push({ text: '🪨 stone golem', x: p[0], y: p[1], depth: p[2], small: true });
       }
     }
     if (!G.player.inVehicle) {
