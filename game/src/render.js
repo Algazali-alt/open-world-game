@@ -164,10 +164,20 @@ export function createRenderer(canvas) {
       nx /= nl; ny /= nl; nz /= nl;
       if (ny < -0.92 && !opts.keepNormal) { nx = -nx; ny = -ny; nz = -nz; }
       }
-      const diff = Math.max(0, nx * sunDir[0] + ny * sunDir[1] + nz * sunDir[2]);
-      const shade = sky.ambient * (0.55 + 0.62 * diff) + night * 0.10 * Math.max(0, ny);
-      c = scaleC(c, clamp(shade, 0.12, 1.22));
-      c = [c[0] * (0.82 + 0.18 * sky.sunTint[0]), c[1] * (0.82 + 0.18 * sky.sunTint[1]), c[2] * (0.82 + 0.18 * sky.sunTint[2])];
+      const rawDiff = nx * sunDir[0] + ny * sunDir[1] + nz * sunDir[2];
+      const wrap = clamp(rawDiff * 0.62 + 0.38, 0, 1);
+      const hemi = 0.5 + 0.5 * ny;
+      const shade = sky.ambient * (0.34 + 0.52 * wrap + 0.30 * hemi)
+        + night * 0.10 * Math.max(0, ny);
+      c = scaleC(c, clamp(shade, 0.10, 1.30));
+      const skyTint = mix([0.62,0.58,0.52], sky.horizon, hemi);
+      c = [c[0] * (0.72 + 0.38 * skyTint[0]) * (0.86 + 0.20 * sky.sunTint[0]),
+           c[1] * (0.72 + 0.38 * skyTint[1]) * (0.86 + 0.20 * sky.sunTint[1]),
+           c[2] * (0.72 + 0.38 * skyTint[2]) * (0.86 + 0.20 * sky.sunTint[2])];
+      const lum = c[0] * 0.35 + c[1] * 0.5 + c[2] * 0.15;
+      c = [clamp(lum + (c[0] - lum) * 1.22, 0, 1),
+           clamp(lum + (c[1] - lum) * 1.22, 0, 1),
+           clamp(lum + (c[2] - lum) * 1.22, 0, 1)];
     }
     if (!opts.noFog) {
       const fogT = clamp((depth - 380) / 780, 0, 0.92);
@@ -955,10 +965,13 @@ export function createRenderer(canvas) {
 
   function drawSkyAndSea(G) {
     const grad = ctx.createLinearGradient(0, 0, 0, H);
-    grad.addColorStop(0, css(sky.zenith));
-    grad.addColorStop(0.52, css(mix(sky.zenith, sky.horizon, 0.72)));
-    grad.addColorStop(0.72, css(sky.horizon));
-    grad.addColorStop(1, css(mix(sky.horizon, [0.10,0.36,0.52], 0.55)));
+    grad.addColorStop(0, css(scaleC(sky.zenith, 0.82)));
+    grad.addColorStop(0.34, css(sky.zenith));
+    grad.addColorStop(0.55, css(mix(sky.zenith, sky.horizon, 0.62)));
+    grad.addColorStop(0.68, css(mix(sky.horizon, sky.sunTint, 0.38)));
+    grad.addColorStop(0.76, css(sky.horizon));
+    grad.addColorStop(0.86, css(mix(sky.horizon, [0.16,0.44,0.58], 0.62)));
+    grad.addColorStop(1, css(mix(sky.horizon, [0.07,0.30,0.48], 0.78)));
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, W, H);
     if (night > 0.12) {
@@ -1020,14 +1033,19 @@ export function createRenderer(canvas) {
       const p = project([x, c.y, c.z]);
       if (!p || p[2] > 2100) continue;
       const scale = focal / p[2];
-      ctx.fillStyle = css(base, 0.88);
-      for (let i = 0; i < c.puffs; i++) {
-        const ox = (hash2(c.seed * 10 + i, 1) - 0.5) * c.s * 1.9 * scale;
-        const oy = (hash2(i, c.seed * 7) - 0.5) * c.s * 0.36 * scale;
-        const rx = c.s * (0.55 + hash2(i, 9) * 0.45) * scale;
-        ctx.beginPath();
-        ctx.ellipse(p[0] + ox, p[1] + oy, rx, rx * 0.42, 0, 0, Math.PI * 2);
-        ctx.fill();
+      for (let layer = 0; layer < 3; layer++) {
+        const shadeC = layer === 0 ? scaleC(base, 0.72)
+          : layer === 1 ? base : mix(base, sky.sunTint, 0.42);
+        ctx.fillStyle = css(shadeC, layer === 0 ? 0.62 : 0.86);
+        for (let i = 0; i < c.puffs; i++) {
+          const ox = (hash2(c.seed * 10 + i, 1) - 0.5) * c.s * 1.9 * scale;
+          const oy = (hash2(i, c.seed * 7) - 0.5) * c.s * 0.36 * scale
+            + (1 - layer) * c.s * 0.16 * scale;
+          const rx = c.s * (0.55 + hash2(i, 9) * 0.45) * scale * (1 - layer * 0.13);
+          ctx.beginPath();
+          ctx.ellipse(p[0] + ox, p[1] + oy, rx, rx * 0.42, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
     }
   }
@@ -1367,12 +1385,12 @@ export function createRenderer(canvas) {
     // membrane wings, crystal spine, rune rings, foxfire tail orb.
     const castle = placeById('castle');
     const t = elapsed * 0.030 - 1.78;
-    const x = castle.x + Math.cos(t) * 300, z = castle.z + Math.sin(t) * 300;
+    const x = castle.x + Math.cos(t) * 385, z = castle.z + Math.sin(t) * 385;
     const y = 172 + Math.sin(elapsed * 0.5) * 14;
     const heading = t + Math.PI / 2;
     const sinH = Math.sin(heading), cosH = Math.cos(heading);
     const F = [sinH, cosH], R = [cosH, -sinH];
-    const DS = 3.6;
+    const DS = 4.5;
     const P = (r, up, f) => [x + (R[0] * r + F[0] * f) * DS, y + up * DS, z + (R[1] * r + F[1] * f) * DS];
     const body = mix([0.22,0.18,0.40], sky.horizon, 0.20);
     const gold = [1,0.72,0.30], teal = [0.36,0.94,0.84], storm = [0.62,0.78,1];
@@ -1897,6 +1915,12 @@ export function createRenderer(canvas) {
     tint.addColorStop(0, css(sky.horizon, 0));
     tint.addColorStop(1, css(sky.horizon, 0.10 + night * 0.05));
     ctx.fillStyle = tint;
+    ctx.fillRect(0, 0, W, H);
+    const grade = ctx.createLinearGradient(0, 0, 0, H);
+    grade.addColorStop(0, css(mix(sky.zenith, [0.30,0.42,0.86], 0.4), 0.10));
+    grade.addColorStop(0.55, 'rgba(0,0,0,0)');
+    grade.addColorStop(1, css(mix(sky.sunTint, [1,0.62,0.28], 0.45), 0.09 + night * 0.03));
+    ctx.fillStyle = grade;
     ctx.fillRect(0, 0, W, H);
   }
 
