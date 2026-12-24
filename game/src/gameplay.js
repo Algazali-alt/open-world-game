@@ -192,7 +192,7 @@ export function createGame() {
     birds: [],
     particles: [],
     collectibles: [],
-    coins: 0, shards: 0, ultMeter: 0.35, ultUntil: 0,
+    coins: 0, shards: 0, ultMeter: 0.35, ultUntil: 0, veyrathCrowns: { solar: 3, aurora: 3, storm: 3 }, veyrathDownUntil: 0, veyrathRoarAt: 0,
     hearts: 5, stamina: 1,
     questIndex: 0, questData: {},
     objective: null, routePoints: [], routeTimer: 0,
@@ -897,6 +897,14 @@ export function updateGame(G, dt, input) {
       });
     }
   }
+  if (G.elapsed > (G.veyrathRoarAt || 0) && G.elapsed > (G.veyrathDownUntil || 0)) {
+    G.veyrathRoarAt = G.elapsed + 45;
+    const castle = placeById('castle');
+    if (dist2d(p.x, p.z, castle.x, castle.z) < 420) {
+      banner(G, 'VEYRATH ROARS', 'The three crowns turn toward you — arrows ready (J)');
+      G.sfx.push('quest');
+    }
+  }
   // Veyrath sky events rotate every 60s: aurora freeze, storm updraft, rune gate
   const skyPhase = Math.floor(G.elapsed / 60) % 3;
   if (G.skyPhase !== skyPhase && G.elapsed > 5) {
@@ -1063,7 +1071,17 @@ export function updateGame(G, dt, input) {
         G.sfx.push('quest');
         burst(G, head.x, head.y, head.z, [1,0.84,0.36], 40, 16);
         G.ultMeter = clamp((G.ultMeter || 0) + 0.25, 0, 1);
-        banner(G, 'Veyrath recoils!', `The ${head.kind} crown cracks · +30 coins`);
+        const crowns = G.veyrathCrowns || (G.veyrathCrowns = { solar: 3, aurora: 3, storm: 3 });
+        if (crowns[head.kind] > 0) crowns[head.kind]--;
+        const left = crowns.solar + crowns.aurora + crowns.storm;
+        if (left <= 0 && G.elapsed > (G.veyrathDownUntil || 0)) {
+          G.veyrathDownUntil = G.elapsed + 240;
+          G.coins += 300;
+          G.ultMeter = 1;
+          banner(G, 'VEYRATH YIELDS', 'All three crowns shattered · +300 coins · ultimate charged');
+        } else {
+          banner(G, 'Veyrath recoils!', `${head.kind} crown ${crowns[head.kind]}/3 · ${left} crown strikes remain`);
+        }
         consumed = true;
         break;
       }

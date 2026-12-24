@@ -640,6 +640,28 @@ export function drawUI(ctx, G, ui, W, H, mouse) {
     ctx.fillText('👑  ultimate form  👑', W / 2, H * 0.40 + 48);
     ctx.restore();
   }
+  {
+    const crowns = G.veyrathCrowns || { solar: 3, aurora: 3, storm: 3 };
+    const left = crowns.solar + crowns.aurora + crowns.storm;
+    const castleD = Math.hypot(G.player.x - 330, G.player.z + 330);
+    if (left < 9 && G.elapsed > (G.veyrathDownUntil || 0)) {
+      const bw = 420, bx = (W - bw) / 2, by = 58;
+      ctx.fillStyle = 'rgba(4,18,24,0.72)';
+      ctx.beginPath(); ctx.roundRect(bx, by, bw, 40, 12); ctx.fill();
+      ctx.strokeStyle = 'rgba(45,230,200,0.55)'; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.textAlign = 'center';
+      ctx.font = '900 17px Georgia, serif';
+      ctx.fillStyle = '#eafff8';
+      ctx.fillText('👑 VEYRATH · CHIMERA OF THREE CROWNS', W / 2, by + 20);
+      const labels = [['solar', '#ffd34d'], ['aurora', '#2ee6c8'], ['storm', '#9fd8ff']];
+      labels.forEach(([kind, col], i) => {
+        for (let k = 0; k < 3; k++) {
+          ctx.fillStyle = k < crowns[kind] ? col : 'rgba(255,255,255,0.18)';
+          ctx.beginPath(); ctx.arc(W / 2 + (i - 1) * 90 + (k - 1) * 18, by + 32, 6, 0, Math.PI * 2); ctx.fill();
+        }
+      });
+    }
+  }
   drawQuestCard(ctx, G, W);
   drawCompass(ctx, G, W);
   drawMinimap(ctx, G, W);
