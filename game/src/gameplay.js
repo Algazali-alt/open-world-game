@@ -192,7 +192,7 @@ export function createGame() {
     birds: [],
     particles: [],
     collectibles: [],
-    coins: 0, shards: 0, ultMeter: 0.35, ultUntil: 0, veyrathCrowns: { solar: 3, aurora: 3, storm: 3 }, veyrathDownUntil: 0, veyrathRoarAt: 0,
+    coins: 0, shards: 0, ultMeter: 0.35, ultUntil: 0, veyrathCrowns: { solar: 3, aurora: 3, storm: 3 }, veyrathDownUntil: 0, veyrathRoarAt: 0, perchesFound: new Set(), griffinBond: 0,
     hearts: 5, stamina: 1,
     questIndex: 0, questData: {},
     objective: null, routePoints: [], routeTimer: 0,
@@ -903,6 +903,27 @@ export function updateGame(G, dt, input) {
     if (dist2d(p.x, p.z, castle.x, castle.z) < 420) {
       banner(G, 'VEYRATH ROARS', 'The three crowns turn toward you — arrows ready (J)');
       G.sfx.push('quest');
+    }
+  }
+  // Griffin perches: land the griffin near a perch spire to bond
+  if (p.inVehicle && p.inVehicle.kind === 'griffin') {
+    const perches = [
+      ['Gullspire Perch', -520, 500], ['Castle Perch', 330, -330],
+      ['Sky Island Perch', -260, 470], ['Eldertree Perch', -60, -60],
+      ['Observatory Perch', 40, -560],
+    ];
+    for (const [name, px, pz] of perches) {
+      if (dist2d(p.x, p.z, px, pz) < 55 && p.y < heightAt(px, pz) + 55) {
+        if (!G.perchesFound.has(name)) {
+          G.perchesFound.add(name);
+          G.griffinBond = (G.griffinBond || 0) + 1;
+          G.coins += 40;
+          G.hearts = Math.min(5, G.hearts + 1);
+          G.stamina = 1;
+          banner(G, `🦅 ${name}`, `Griffin bond ${G.griffinBond}/5 · +40 coins · rested`);
+          G.sfx.push('quest');
+        }
+      }
     }
   }
   // Veyrath sky events rotate every 60s: aurora freeze, storm updraft, rune gate
