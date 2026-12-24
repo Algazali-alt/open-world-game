@@ -1107,7 +1107,7 @@ export function createRenderer(canvas) {
       const y = H * (0.52 + band * 0.11) + Math.sin(elapsed * 0.18 + band * 2.2) * 7;
       const grad = ctx.createLinearGradient(0, y - 34, 0, y + 34);
       grad.addColorStop(0, css(sky.fog, 0));
-      grad.addColorStop(0.5, css(sky.fog, 0.13 + band * 0.035));
+      grad.addColorStop(0.5, css(mix(sky.fog, [0.02,0.20,0.22], 0.55), 0.20 + band * 0.05));
       grad.addColorStop(1, css(sky.fog, 0));
       ctx.fillStyle = grad;
       ctx.fillRect(0, y - 34, W, 68);
@@ -1119,11 +1119,11 @@ export function createRenderer(canvas) {
       const fy = heightAt(fx, fz) + 4 + ((i * 29) % 17) + Math.sin(elapsed * 2.3 + i) * 2.4;
       const p = project([fx, fy, fz]);
       if (!p) continue;
-      const firefly = night > 0.35;
+      const firefly = night > 0.12 || G.timeOfDay > 17.4;
       ctx.beginPath();
       ctx.arc(p[0], p[1], firefly ? 2.6 : 3.1, 0, Math.PI * 2);
       ctx.fillStyle = firefly
-        ? css([1,0.88,0.42], 0.55 + Math.sin(elapsed * 3.4 + i * 4) * 0.4)
+        ? css(i % 3 ? [0.35,0.98,0.86] : [1,0.80,0.40], 0.55 + Math.sin(elapsed * 3.4 + i * 4) * 0.4)
         : css([0.99,0.78,0.86], 0.72);
       ctx.fill();
     }

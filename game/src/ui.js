@@ -549,19 +549,40 @@ function drawHelp(ctx, W, H) {
 
 function drawTitle(ctx, G, ui, W, H, mouse) {
   const grad = ctx.createLinearGradient(0, 0, 0, H);
-  grad.addColorStop(0, 'rgba(4,18,30,0.30)');
-  grad.addColorStop(0.55, 'rgba(4,18,30,0.08)');
-  grad.addColorStop(1, 'rgba(4,18,30,0.55)');
+  grad.addColorStop(0, 'rgba(1,10,14,0.72)');
+  grad.addColorStop(0.45, 'rgba(2,26,30,0.34)');
+  grad.addColorStop(0.78, 'rgba(3,34,36,0.42)');
+  grad.addColorStop(1, 'rgba(1,8,12,0.86)');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, W, H);
+  const aura = ctx.createRadialGradient(W / 2, H * 0.42, 30, W / 2, H * 0.42, W * 0.52);
+  aura.addColorStop(0, 'rgba(45,230,200,0.20)');
+  aura.addColorStop(0.55, 'rgba(20,160,150,0.08)');
+  aura.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = aura;
+  ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = 'rgba(80,240,210,0.55)';
+  ctx.lineWidth = 2;
+  for (const side of [-1, 1]) {
+    ctx.beginPath();
+    for (let i = 0; i <= 24; i++) {
+      const t = i / 24;
+      const x = W / 2 + side * (120 + t * W * 0.34);
+      const y = H * 0.30 + Math.sin(t * 9 + side) * 26 + t * H * 0.34;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
   ctx.textAlign = 'center';
   ctx.shadowColor = 'rgba(0,0,0,0.65)';
   ctx.shadowBlur = 16;
   ctx.font = '800 22px "Trebuchet MS", sans-serif';
   ctx.fillStyle = GOLD;
   ctx.fillText('✦  A N   O P E N - W O R L D   A T L A S  ✦', W / 2, H * 0.16);
-  ctx.font = '900 96px Georgia, serif';
-  ctx.fillStyle = CREAM;
+  ctx.font = '900 104px Georgia, serif';
+  ctx.shadowColor = 'rgba(45,230,200,0.85)';
+  ctx.shadowBlur = 34;
+  ctx.fillStyle = '#eafff8';
   ctx.fillText('AURELIA DRIFT', W / 2, H * 0.16 + 96);
   ctx.font = 'italic 600 24px Georgia, serif';
   ctx.fillStyle = '#ffe9b0';
@@ -569,7 +590,7 @@ function drawTitle(ctx, G, ui, W, H, mouse) {
   ctx.shadowBlur = 0;
   ctx.font = '600 17px "Trebuchet MS", sans-serif';
   ctx.fillStyle = 'rgba(234,246,255,0.92)';
-  ctx.fillText('12 landmarks · 12 linked tasks · carts, skiff, horses, golems, gliding cape', W / 2, H * 0.16 + 180);
+  ctx.fillText('12 landmarks · 12 tasks · griffin flight · VEYRATH, Chimera of Three Crowns', W / 2, H * 0.16 + 180);
   for (const b of titleButtons(W, H, ui.hasSave)) {
     const hover = mouse && mouse.x >= b.x && mouse.x <= b.x + b.w && mouse.y >= b.y && mouse.y <= b.y + b.h;
     panel(ctx, b.x, b.y, b.w, b.h, 27, hover ? 'rgba(255,211,77,0.92)' : 'rgba(7,27,37,0.82)');
