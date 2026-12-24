@@ -1395,8 +1395,9 @@ export function createRenderer(canvas) {
     // membrane wings, crystal spine, rune rings, foxfire tail orb.
     const castle = placeById('castle');
     const t = elapsed * 0.030 - 1.78;
-    const x = castle.x + Math.cos(t) * 385, z = castle.z + Math.sin(t) * 385;
-    const y = 172 + Math.sin(elapsed * 0.5) * 14;
+    const cx = castle.x - 90, cz = castle.z + 130;
+    const x = cx + Math.cos(t) * 330, z = cz + Math.sin(t) * 330;
+    const y = 158 + Math.sin(elapsed * 0.5) * 14;
     const heading = t + Math.PI / 2;
     const sinH = Math.sin(heading), cosH = Math.cos(heading);
     const F = [sinH, cosH], R = [cosH, -sinH];
