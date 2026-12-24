@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aurelia Drift — an open-world Atlas</title>
+<meta name="description" content="A complete open-world game in the browser: one island continent, twelve towns and landmarks, twelve linked tasks, sail-carts and a skiff, day, night and weather. No downloads, no network.">
+<style>
+  html, body {
+    margin: 0; padding: 0; height: 100%; overflow: hidden;
+    background: #0a2432;
+    font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+  }
+  #game { display: block; width: 100vw; height: 100vh; cursor: grab; touch-action: none; }
+  #game:active { cursor: grabbing; }
+  #fallback {
+    position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+    color: #fff6e0; font-size: 20px; text-align: center; padding: 24px;
+  }
+</style>
+</head>
+<body>
+<canvas id="game" aria-label="Aurelia Drift game canvas"></canvas>
+<noscript><div id="fallback">Aurelia Drift needs JavaScript to unroll its map.</div></noscript>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
