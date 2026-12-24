@@ -904,6 +904,23 @@ export function updateGame(G, dt, input) {
   const p = G.player;
   const groundHere = heightAt(p.x, p.z);
   G.ultActive = G.elapsed < (G.ultUntil || 0);
+  if (G.ultActive) {
+    for (const golem of G.golems || []) {
+      if (golem.hp > 0 && dist2d(p.x, p.z, golem.x, golem.z) < 46 &&
+          (!golem.ultTickAt || G.elapsed > golem.ultTickAt)) {
+        golem.ultTickAt = G.elapsed + 2;
+        golem.hp -= 1;
+        golem.hurtAt = G.elapsed;
+        burst(G, golem.x, golem.y + 8, golem.z, [0.35,0.98,0.86], 18, 10);
+        if (golem.hp <= 0) { G.coins += 25; G.stats.golems = (G.stats.golems || 0) + 1; golem.respawnAt = G.elapsed + 100; }
+      }
+    }
+    if (dist2d(p.x, p.z, 330, -330) < 260 && (!G.ultGateAt || G.elapsed > G.ultGateAt)) {
+      G.ultGateAt = G.elapsed + 30;
+      G.coins += 60;
+      banner(G, '👑 Sovereign gate', 'Veyrath acknowledges the Atlas Sovereign · +60 coins');
+    }
+  }
   if (G.ultActive && !p.inVehicle) {
     if (input.jump) p.vy = Math.min(p.vy + 52 * dt, 30);
     p.y += Math.max(p.vy, 0) * dt;
