@@ -423,6 +423,15 @@ function nearestInteractable(G) {
 }
 
 export function interact(G) {
+  const p0 = G.player;
+  if (dist2d(p0.x, p0.z, 180, 664) < 60 && (G.fishInv || 0) > 0 && !p0.inVehicle) {
+    const earned = G.fishInv * 18;
+    G.coins += earned;
+    banner(G, '🐟 Market sale', `Sold ${G.fishInv} fish · +${earned} coins`);
+    G.fishInv = 0;
+    G.sfx.push('quest');
+    return;
+  }
   if (G.interactCooldown > 0) return;
   const target = nearestInteractable(G);
   if (!target) return;
@@ -903,6 +912,13 @@ export function updateGame(G, dt, input) {
     if (dist2d(p.x, p.z, castle.x, castle.z) < 420) {
       banner(G, 'VEYRATH ROARS', 'The three crowns turn toward you — arrows ready (J)');
       G.sfx.push('quest');
+    }
+  }
+  // Living market: sell fish at Port Aurelia plaza for bonus coins
+  if (dist2d(p.x, p.z, 180, 664) < 60 && (G.fishInv || 0) > 0 && !p.inVehicle) {
+    if (!G.marketHintAt || G.elapsed > G.marketHintAt) {
+      G.marketHintAt = G.elapsed + 20;
+      toast(G, '🐟 Night market', `Press F at the plaza stalls to sell ${G.fishInv} fish`, 3);
     }
   }
   // Unicorn bond: galloping leaves a flower-light trail and charges ultimate
