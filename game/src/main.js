@@ -29,6 +29,8 @@ ui.hasSave = hasSave();
 if (!shot && ui.hasSave) loadGame(G);
 
 function startPlay() {
+  if (ui.hasSave) loadGame(G);
+  G.foxFrozen = false;
   ui.screen = 'play';
   ui.startedAt = G.elapsed;
   audio.start();
@@ -141,16 +143,32 @@ function stageShot(name) {
     G.camera = { yaw: -2.20, pitch: 0.20, dist: 52 };
     refreshObjective(G);
   } else if (name === 'title') {
-    ui.screen = 'title';
-    G.timeOfDay = 17.8;
-    const port = placeById('port');
-    G.cameraTarget = { x: port.x, y: 26, z: port.z };
-    G.camera = { yaw: 2.6, pitch: 0.46, dist: 165 };
+    stageTitle();
   }
   window.__aurelia.G = G;
 }
+function stageTitle() {
+  ui.screen = 'title';
+  G.timeOfDay = 19.15;
+  G.elapsed = 42;
+  G.skyPhase = 0;
+  const hx = 150, hz = 660;
+  G.player.x = hx; G.player.z = hz;
+  G.player.y = Math.max(heightAt(hx, hz), 2.2);
+  G.player.heading = -2.35;
+  G.player.inVehicle = null;
+  G.fox.x = hx + 7; G.fox.z = hz - 5; G.fox.heading = -2.2;
+  G.foxFrozen = true;
+  const griffin = G.vehicles.find((v) => v.kind === 'griffin');
+  griffin.x = hx - 26; griffin.z = hz - 30; griffin.heading = -2.1;
+  griffin.y = heightAt(griffin.x, griffin.z) + 0.4;
+  griffin.driver = false;
+  G.cameraTarget = { x: hx + 14, y: G.player.y + 7, z: hz - 10 };
+  G.camera = { yaw: -2.72, pitch: 0.10, dist: 34 };
+}
 window.__aurelia = { G, ui, audio, renderer };
 if (shot) stageShot(shot);
+else stageTitle();
 
 function syncInput() {
   input.forward = keys.has('KeyW') || keys.has('ArrowUp');
