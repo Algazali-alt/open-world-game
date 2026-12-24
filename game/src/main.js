@@ -163,7 +163,7 @@ function stageTitle() {
   griffin.x = hx - 26; griffin.z = hz - 30; griffin.heading = -2.1;
   griffin.y = heightAt(griffin.x, griffin.z) + 0.4;
   griffin.driver = false;
-  G.cameraTarget = { x: hx + 14, y: G.player.y + 7, z: hz - 10 };
+  G.cameraTarget = { x: hx + 6, y: G.player.y + 7, z: hz - 12 };
   G.camera = { yaw: -2.72, pitch: 0.10, dist: 34 };
 }
 window.__aurelia = { G, ui, audio, renderer };
