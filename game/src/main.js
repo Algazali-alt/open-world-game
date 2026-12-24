@@ -83,7 +83,7 @@ function stageShot(name) {
     golem.x = 142; golem.z = 598; golem.heading = 2.4; golem.hp = 2;
     G.fox.x = 196; G.fox.z = 640; G.fox.heading = -2.2;
     G.foxFrozen = true;
-    G.camera = { yaw: -2.52, pitch: 0.17, dist: 42 };
+    G.camera = { yaw: -2.88, pitch: 0.17, dist: 42 };
     refreshObjective(G);
   } else if (name === 'map') {
     G.timeOfDay = 10.2;

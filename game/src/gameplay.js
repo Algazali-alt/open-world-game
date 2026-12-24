@@ -973,6 +973,17 @@ export function updateGame(G, dt, input) {
     arrow.vy -= 26 * dt;
     arrow.x += arrow.vx * dt; arrow.y += arrow.vy * dt; arrow.z += arrow.vz * dt;
     let consumed = arrow.life <= 0 || arrow.y < heightAt(arrow.x, arrow.z);
+    for (const head of G.veyrathHeads || []) {
+      if (dist2d(arrow.x, arrow.z, head.x, head.z) < 26 && Math.abs(arrow.y - head.y) < 26) {
+        G.coins += 30;
+        G.sfx.push('quest');
+        burst(G, head.x, head.y, head.z, [1,0.84,0.36], 40, 16);
+        banner(G, 'Veyrath recoils!', `The ${head.kind} crown cracks · +30 coins`);
+        consumed = true;
+        break;
+      }
+    }
+    if (consumed) { G.arrows.splice(i, 1); continue; }
     for (const target of G.targets || []) {
       const ty = heightAt(target.x, target.z) + 7;
       if (dist2d(arrow.x, arrow.z, target.x, target.z) < 5.5 && Math.abs(arrow.y - ty) < 6) {

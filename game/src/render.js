@@ -1283,38 +1283,116 @@ export function createRenderer(canvas) {
     if (p && p[2] < 1400) labels.push({ text: '☁️ sky island', x: p[0], y: p[1], depth: p[2], small: true });
   }
   function drawDragon(G) {
+    // VEYRATH, Chimera Langit Tiga Mahkota — Aurelia's original guardian:
+    // serpentine hydra body in an S around Castle Veyra, three crowned
+    // heads (solar lion-dragon, aurora stag, storm eagle), feathered
+    // membrane wings, crystal spine, rune rings, foxfire tail orb.
     const castle = placeById('castle');
-    const t = elapsed * 0.036 - 0.86;
-    const x = castle.x + Math.cos(t) * 245, z = castle.z + Math.sin(t) * 245;
-    const y = 168 + Math.sin(elapsed * 0.5) * 15;
+    const t = elapsed * 0.030 - 1.78;
+    const x = castle.x + Math.cos(t) * 300, z = castle.z + Math.sin(t) * 300;
+    const y = 172 + Math.sin(elapsed * 0.5) * 14;
     const heading = t + Math.PI / 2;
     const sinH = Math.sin(heading), cosH = Math.cos(heading);
     const F = [sinH, cosH], R = [cosH, -sinH];
-    const DS = 3.1;
+    const DS = 3.6;
     const P = (r, up, f) => [x + (R[0] * r + F[0] * f) * DS, y + up * DS, z + (R[1] * r + F[1] * f) * DS];
-    const body = mix([0.20,0.16,0.34], sky.horizon, 0.22);
-    for (let i = 0; i < 7; i++) {
-      const sway = Math.sin(elapsed * 2.2 - i * 0.85) * (3 + i * 2.6);
-      sphere(...P(sway, Math.sin(elapsed * 2.2 - i * 0.7) * 2.4, 26 - i * 14),
-        17.5 - i * 1.9, 15 - i * 1.65, 20, body, { seg: 9, rings: 6 });
-      sphere(...P(sway, -4.5 - i * 0.2, 26 - i * 14),
-        13 - i * 1.5, 9.6 - i * 1.2, 16.5, [1,0.72,0.30], { seg: 8, rings: 5, emissive: true, alpha: 0.92 });
+    const body = mix([0.22,0.18,0.40], sky.horizon, 0.20);
+    const gold = [1,0.72,0.30], teal = [0.36,0.94,0.84], storm = [0.62,0.78,1];
+    // serpentine S body
+    for (let i = 0; i < 11; i++) {
+      const sway = Math.sin(elapsed * 1.9 - i * 0.72) * (4 + i * 3.4);
+      const bob = Math.sin(elapsed * 1.9 - i * 0.6) * 3.2;
+      const r = 19 - i * 1.35;
+      sphere(...P(sway, bob, 30 - i * 13), r, r * 0.86, 21, body, { seg: 9, rings: 6 });
+      sphere(...P(sway, bob - r * 0.30, 30 - i * 13), r * 0.74, r * 0.55, 17,
+        gold, { seg: 8, rings: 5, emissive: true, alpha: 0.90 });
+      cone(...P(sway, bob + r * 0.62, 30 - i * 13), 2.6, 12 - i * 0.7, 5,
+        i % 3 === 0 ? gold : i % 3 === 1 ? teal : storm, { emissive: true });
     }
-    sphere(...P(0, 4, 44), 12, 11, 22, body, { seg: 9, rings: 6 });
+    // feathered membrane wings
     for (const side of [-1,1]) {
-      cone(...P(side * 4.6, 13, 35), 1.9, 11, 4, [0.96,0.88,0.68]);
-      sphere(...P(side * 5.1, 6.2, 51), 1.5, 1.5, 1.5, [1,0.72,0.26], { emissive: true, seg: 6, rings: 4 });
-      const flap = Math.sin(elapsed * 2.6) * 26;
-      pushPoly([P(side * 7, 7, 16), P(side * 82, 24 + flap, -8), P(side * 70, 10 + flap * 0.7, -40), P(side * 9, 3, -20)],
+      const flap = Math.sin(elapsed * 2.3) * 24;
+      pushPoly([P(side * 8, 8, 18), P(side * 88, 26 + flap, -6), P(side * 76, 12 + flap * 0.7, -42), P(side * 10, 3, -20)],
         mix(body, [0.72,0.32,0.58], 0.52), { alpha: 0.97 });
-      pushPoly([P(side * 7, 6, 2), P(side * 56, 14 + flap * 0.8, -30), P(side * 10, 2.5, -32)],
-        mix(body, [0.98,0.62,0.30], 0.38), { alpha: 0.97 });
+      for (let feather = 0; feather < 5; feather++) {
+        const fx = side * (34 + feather * 13);
+        pushPoly([P(fx, 12 + flap * 0.75 - feather * 2, -14 - feather * 4),
+          P(fx + side * 7, 4 + flap * 0.6 - feather * 3, -34 - feather * 5),
+          P(fx - side * 5, 6 + flap * 0.65 - feather * 2, -30 - feather * 4)],
+          mix([0.94,0.90,0.96], [0.62,0.78,1], feather / 5), { alpha: 0.95 });
+      }
     }
-    const tailSway = Math.sin(elapsed * 2.2 - 6.4) * 19;
-    pushPoly([P(tailSway, 0, -62), P(tailSway - 16, 9, -88), P(tailSway + 16, 9, -88)], body, { alpha: 0.97 });
-    glowDisc(x, y, z, 120, [1,0.68,0.28], 0.30);
-    const p = project([x, y + 30, z]);
-    if (p && p[2] < 1500) labels.push({ text: '🐉 Aurelia dragon', x: p[0], y: p[1], depth: p[2], small: true });
+    // three necks + heads, swaying independently, turning toward player
+    const heads = [
+      { r: 0, up: 22, f: 52, scale: 1.25, kind: 'lion', glow: gold },
+      { r: -30, up: 14, f: 40, scale: 0.95, kind: 'stag', glow: teal },
+      { r: 30, up: 14, f: 40, scale: 0.95, kind: 'eagle', glow: storm },
+    ];
+    G.veyrathHeads = [];
+    heads.forEach((head, hi) => {
+      const sway = Math.sin(elapsed * (1.6 + hi * 0.35) + hi * 2.2) * 5;
+      for (let seg = 0; seg < 4; seg++) {
+        const k = seg / 3;
+        sphere(...P(head.r * k + sway * k, 6 + (head.up - 6) * k, 30 + (head.f - 30) * k),
+          (10 - seg * 1.4) * head.scale, (9 - seg * 1.2) * head.scale, 13 * head.scale,
+          body, { seg: 8, rings: 5 });
+      }
+      const hp = P(head.r + sway, head.up, head.f);
+      G.veyrathHeads.push({ x: hp[0], y: hp[1], z: hp[2], kind: head.kind });
+      const hs = head.scale;
+      if (head.kind === 'lion') {
+        for (let mane = 0; mane < 9; mane++) {
+          const a = (mane / 9) * Math.PI * 2 + elapsed * 0.4;
+          cone(hp[0] + Math.cos(a) * 15 * hs, hp[1] + Math.sin(a) * 15 * hs, hp[2] - 4,
+            3.4 * hs, 15 * hs, 4, gold, { emissive: true });
+        }
+        sphere(hp[0], hp[1], hp[2], 12.5 * hs, 11.5 * hs, 17 * hs, [0.94,0.74,0.44], { seg: 9, rings: 6 });
+        for (const side of [-1,1]) {
+          cone(hp[0] + side * 8 * hs, hp[1] + 13 * hs, hp[2] - 2, 2.4 * hs, 17 * hs, 5,
+            [0.82,0.92,1], { emissive: true });
+          sphere(hp[0] + side * 6.4 * hs, hp[1] + 3.4 * hs, hp[2] + 13 * hs,
+            1.9 * hs, 1.9 * hs, 1.9 * hs, gold, { emissive: true, seg: 6, rings: 4 });
+        }
+      } else if (head.kind === 'stag') {
+        sphere(hp[0], hp[1], hp[2], 9 * hs, 10 * hs, 15 * hs, [0.88,0.90,0.94], { seg: 9, rings: 6 });
+        for (const side of [-1,1]) {
+          for (let branch = 0; branch < 4; branch++) {
+            cone(hp[0] + side * (6 + branch * 5.5) * hs, hp[1] + (11 + branch * 5) * hs, hp[2] - 3,
+              1.7 * hs, (15 - branch * 2.4) * hs, 4, teal, { emissive: true });
+          }
+          sphere(hp[0] + side * 5.2 * hs, hp[1] + 2.6 * hs, hp[2] + 11 * hs,
+            1.6 * hs, 1.6 * hs, 1.6 * hs, teal, { emissive: true, seg: 6, rings: 4 });
+        }
+      } else {
+        sphere(hp[0], hp[1], hp[2], 9.5 * hs, 10.5 * hs, 14 * hs, [0.30,0.34,0.52], { seg: 9, rings: 6 });
+        cone(hp[0], hp[1] - 3 * hs, hp[2] + 15 * hs, 4.6 * hs, 17 * hs, 5,
+          [0.16,0.16,0.24], {});
+        for (const side of [-1,1]) {
+          cone(hp[0] + side * 6.5 * hs, hp[1] + 11 * hs, hp[2] - 3, 2 * hs, 14 * hs, 4,
+            storm, { emissive: true });
+          sphere(hp[0] + side * 5.6 * hs, hp[1] + 3.2 * hs, hp[2] + 10.5 * hs,
+            1.7 * hs, 1.7 * hs, 1.7 * hs, storm, { emissive: true, seg: 6, rings: 4 });
+        }
+      }
+      glowDisc(hp[0], hp[1], hp[2], 34 * hs, head.glow, 0.34);
+    });
+    // rune rings
+    for (let ring = 0; ring < 3; ring++) {
+      const rp = P(0, 16 - ring * 9, 18 - ring * 16);
+      for (let rune = 0; rune < 10; rune++) {
+        const a = (rune / 10) * Math.PI * 2 + elapsed * (0.7 + ring * 0.3) * (ring % 2 ? -1 : 1);
+        sphere(rp[0] + Math.cos(a) * (34 + ring * 9), rp[1] + Math.sin(a) * (34 + ring * 9), rp[2],
+          2.2, 2.2, 2.2, [gold, teal, storm][ring], { emissive: true, seg: 6, rings: 4 });
+      }
+    }
+    // foxfire tail orb + crystal sting
+    const tail = P(Math.sin(elapsed * 1.9 - 7.9) * 38, Math.sin(elapsed * 1.9 - 6.6) * 3.2, -112);
+    sphere(tail[0], tail[1], tail[2], 9, 9, 9, [0.52,0.94,0.86], { emissive: true, seg: 9, rings: 6, alpha: 0.94 });
+    glowDisc(tail[0], tail[1], tail[2], 42, [0.52,0.94,0.86], 0.45);
+    cone(tail[0], tail[1] + 9, tail[2], 3.4, 20, 5, [0.82,0.92,1], { emissive: true });
+    glowDisc(x, y, z, 150, [1,0.68,0.28], 0.28);
+    const p = project([x, y + 78, z]);
+    if (p && p[2] < 1700) labels.push({ text: '👑 VEYRATH · Chimera of Three Crowns', x: p[0], y: p[1], depth: p[2], small: true });
   }
   function drawTownLife(G) {
     const port = placeById('port');
