@@ -1010,6 +1010,62 @@ export function createRenderer(canvas) {
     pushPoly([P(0, -24, -18), P(0, -30, -18), P(wave, -29, -52), P(wave, -23, -52)],
       [0.24,0.52,0.72], { alpha: 0.96 });
   }
+  function drawAtmosphere(G) {
+    const dusk = clamp(1 - Math.abs(G.timeOfDay - 18.1) / 2.6, 0, 1);
+    if (dusk > 0.08) {
+      const sunP = project([cam.x + sunDir[0] * 1600, 240, cam.z + sunDir[2] * 1600]);
+      if (sunP) {
+        for (let i = 0; i < 7; i++) {
+          const spread = (i - 3) * 0.16 + Math.sin(elapsed * 0.3 + i) * 0.02;
+          ctx.beginPath();
+          ctx.moveTo(sunP[0], sunP[1]);
+          ctx.lineTo(sunP[0] + Math.cos(spread + 2.2) * W * 0.85, sunP[1] + Math.sin(spread + 2.2) * H * 0.85);
+          ctx.lineTo(sunP[0] + Math.cos(spread + 2.34) * W * 0.85, sunP[1] + Math.sin(spread + 2.34) * H * 0.85);
+          ctx.closePath();
+          ctx.fillStyle = css([1,0.76,0.42], 0.055 * dusk);
+          ctx.fill();
+        }
+      }
+    }
+    for (let band = 0; band < 4; band++) {
+      const y = H * (0.52 + band * 0.11) + Math.sin(elapsed * 0.18 + band * 2.2) * 7;
+      const grad = ctx.createLinearGradient(0, y - 34, 0, y + 34);
+      grad.addColorStop(0, css(sky.fog, 0));
+      grad.addColorStop(0.5, css(sky.fog, 0.13 + band * 0.035));
+      grad.addColorStop(1, css(sky.fog, 0));
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, y - 34, W, 68);
+    }
+    const px = G.player.x, pz = G.player.z;
+    const cell = 17;
+    for (let gx = -6; gx <= 6; gx++) for (let gz = -6; gz <= 6; gz++) {
+      const cx = Math.round(px / cell) * cell + gx * cell;
+      const cz = Math.round(pz / cell) * cell + gz * cell;
+      const h1 = hash2(cx * 0.37, cz * 0.41);
+      if (h1 < 0.42) continue;
+      const d = dist2d(cx, cz, px, pz);
+      if (d > 118 || d < 7) continue;
+      const gy = heightAt(cx, cz);
+      if (gy < WATER_Y + 0.4) continue;
+      const biome = biomeAt(cx, cz, gy);
+      if (biome === 'lava' || biome === 'shallows') continue;
+      const sway = Math.sin(elapsed * 2.6 + cx * 0.2 + cz * 0.13) * 0.5;
+      if (h1 > 0.93) {
+        sphere(cx, gy + 1.1, cz, 2.1, 1.5, 2.1, [0.56,0.54,0.52], { seg: 6, rings: 4 });
+      } else if (h1 > 0.84) {
+        for (let f = 0; f < 3; f++) {
+          sphere(cx + (f - 1) * 1.7 + sway * 0.4, gy + 1.9, cz + (f % 2) * 1.6,
+            0.72, 0.72, 0.72,
+            [[0.98,0.62,0.72], [0.98,0.86,0.40], [0.78,0.62,0.98]][f],
+            { seg: 6, rings: 4, emissive: night > 0.5 });
+        }
+      } else {
+        cone(cx + sway, gy, cz, 1.55, 4.6 + h1 * 2.6, 5,
+          biome === 'desert' || biome === 'beach' ? [0.78,0.72,0.42]
+            : biome === 'snow' ? [0.88,0.93,0.99] : [0.34,0.70,0.32]);
+      }
+    }
+  }
   function drawAuroraRainbow(G) {
     if (night > 0.45) {
       for (let band = 0; band < 3; band++) {
@@ -1213,31 +1269,35 @@ export function createRenderer(canvas) {
   }
   function drawDragon(G) {
     const castle = placeById('castle');
-    const t = elapsed * 0.055 + 0.05;
-    const x = castle.x + Math.cos(t) * 235, z = castle.z + Math.sin(t) * 235;
-    const y = 225 + Math.sin(elapsed * 0.5) * 13;
+    const t = elapsed * 0.042 + 1.85;
+    const x = Math.cos(t) * 330, z = 60 + Math.sin(t) * 330;
+    const y = 178 + Math.sin(elapsed * 0.5) * 15;
     const heading = t + Math.PI / 2;
     const sinH = Math.sin(heading), cosH = Math.cos(heading);
     const F = [sinH, cosH], R = [cosH, -sinH];
-    const P = (r, up, f) => [x + R[0] * r + F[0] * f, y + up, z + R[1] * r + F[1] * f];
+    const DS = 1.7;
+    const P = (r, up, f) => [x + (R[0] * r + F[0] * f) * DS, y + up * DS, z + (R[1] * r + F[1] * f) * DS];
     const body = mix([0.20,0.16,0.34], sky.horizon, 0.22);
-    for (let i = 0; i < 6; i++) {
-      const sway = Math.sin(elapsed * 2.2 - i * 0.85) * (2 + i * 1.7);
-      sphere(...P(sway, Math.sin(elapsed * 2.2 - i * 0.7) * 1.6, 16 - i * 9),
-        6.4 - i * 0.75, 5.6 - i * 0.65, 7.5, body, { seg: 8, rings: 5 });
+    for (let i = 0; i < 7; i++) {
+      const sway = Math.sin(elapsed * 2.2 - i * 0.85) * (3 + i * 2.6);
+      sphere(...P(sway, Math.sin(elapsed * 2.2 - i * 0.7) * 2.4, 26 - i * 14),
+        17.5 - i * 1.9, 15 - i * 1.65, 20, body, { seg: 9, rings: 6 });
+      sphere(...P(sway, -4.5 - i * 0.2, 26 - i * 14),
+        13 - i * 1.5, 9.6 - i * 1.2, 16.5, [1,0.72,0.30], { seg: 8, rings: 5, emissive: true, alpha: 0.92 });
     }
-    sphere(...P(0, 2.5, 27), 4.6, 4.2, 8.5, body, { seg: 8, rings: 5 });
+    sphere(...P(0, 4, 44), 12, 11, 22, body, { seg: 9, rings: 6 });
     for (const side of [-1,1]) {
-      cone(...P(side * 2.6, 7.5, 21), 1.1, 6.5, 4, [0.92,0.86,0.70]);
-      sphere(...P(side * 2.9, 3.6, 31), 0.85, 0.85, 0.85, [1,0.72,0.26], { emissive: true, seg: 6, rings: 4 });
-      const flap = Math.sin(elapsed * 2.6) * 15;
-      pushPoly([P(side * 4, 4, 10), P(side * 44, 13 + flap, -4), P(side * 38, 6 + flap * 0.7, -22), P(side * 5, 2, -12)],
-        mix(body, [0.62,0.30,0.52], 0.45), { alpha: 0.97 });
-      pushPoly([P(side * 4, 3.4, 2), P(side * 30, 8 + flap * 0.8, -16), P(side * 6, 1.5, -18)],
-        mix(body, [0.62,0.30,0.52], 0.30), { alpha: 0.97 });
+      cone(...P(side * 4.6, 13, 35), 1.9, 11, 4, [0.96,0.88,0.68]);
+      sphere(...P(side * 5.1, 6.2, 51), 1.5, 1.5, 1.5, [1,0.72,0.26], { emissive: true, seg: 6, rings: 4 });
+      const flap = Math.sin(elapsed * 2.6) * 26;
+      pushPoly([P(side * 7, 7, 16), P(side * 82, 24 + flap, -8), P(side * 70, 10 + flap * 0.7, -40), P(side * 9, 3, -20)],
+        mix(body, [0.72,0.32,0.58], 0.52), { alpha: 0.97 });
+      pushPoly([P(side * 7, 6, 2), P(side * 56, 14 + flap * 0.8, -30), P(side * 10, 2.5, -32)],
+        mix(body, [0.98,0.62,0.30], 0.38), { alpha: 0.97 });
     }
-    const tailSway = Math.sin(elapsed * 2.2 - 5.5) * 11;
-    pushPoly([P(tailSway, 0, -38), P(tailSway - 9, 5, -52), P(tailSway + 9, 5, -52)], body, { alpha: 0.97 });
+    const tailSway = Math.sin(elapsed * 2.2 - 6.4) * 19;
+    pushPoly([P(tailSway, 0, -62), P(tailSway - 16, 9, -88), P(tailSway + 16, 9, -88)], body, { alpha: 0.97 });
+    glowDisc(x, y, z, 120, [1,0.68,0.28], 0.30);
     const p = project([x, y + 30, z]);
     if (p && p[2] < 1500) labels.push({ text: '🐉 Aurelia dragon', x: p[0], y: p[1], depth: p[2], small: true });
   }
@@ -1385,6 +1445,7 @@ export function createRenderer(canvas) {
     drawSailingBoats(G);
     drawNightMarket(G);
     drawEruptionWhale(G);
+    drawAtmosphere(G);
     drawSkyIsland(G);
     drawDragon(G);
     drawTownLife(G);

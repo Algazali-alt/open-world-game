@@ -201,7 +201,24 @@ export function groundColor(x, z, h, triSeed) {
     const depth = clamp((WATER_Y - h) / 14, 0, 1);
     c = [lerp(0.45, 0.05, depth), lerp(0.80, 0.34, depth), lerp(0.74, 0.52, depth)];
   }
-  const v = 0.92 + hash2(triSeed, triSeed * 7 + 1) * 0.16;
+  const patch = hash2(Math.floor(x / 26), Math.floor(z / 26));
+  const grain = hash2(Math.floor(x / 7), Math.floor(z / 7));
+  if (biome === 'grass' || biome === 'forest') {
+    c = patch < 0.34 ? [0.34,0.66,0.30] : patch < 0.72 ? [0.44,0.76,0.34] : [0.58,0.80,0.36];
+    if (grain > 0.93) c = [0.96,0.86,0.44];
+  } else if (biome === 'snow') {
+    c = grain > 0.90 ? [1,1,1] : patch < 0.4 ? [0.86,0.91,0.99] : [0.93,0.96,1];
+  } else if (biome === 'desert' || biome === 'beach') {
+    const ripple = 0.94 + Math.sin(x * 0.55 + z * 0.22) * 0.06;
+    c = [c[0] * ripple, c[1] * ripple, c[2] * (2 - ripple)];
+    if (grain > 0.94) c = [0.72,0.58,0.42];
+  } else if (biome === 'rock' || biome === 'basalt') {
+    const strata = 0.88 + (Math.floor(h / 9) % 3) * 0.09;
+    c = [c[0] * strata, c[1] * strata, c[2] * strata];
+  } else if (biome === 'crystal') {
+    if (grain > 0.88) c = [0.78,0.62,0.98];
+  }
+  const v = 0.90 + hash2(triSeed, triSeed * 7 + 1) * 0.20;
   return [clamp(c[0] * v, 0, 1), clamp(c[1] * v, 0, 1), clamp(c[2] * v, 0, 1)];
 }
 

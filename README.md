@@ -37,6 +37,10 @@ assets — every polygon, note and name is produced by the code in `game/src/`:
   gather crystal blooms and ember stones, ring the summit bell, relight the
   lighthouse, and place the Atlas Heart. A gold route ribbon follows the
   road network to your objective; the Atlas map (M) and minimap track it all.
+- **Graphics overhaul** — multi-scale procedural terrain texture (grass
+  patches, snow sparkle, sand ripples, rock strata, crystal flecks),
+  near-camera grass/flowers/rocks, layered fog bands, dusk god-rays, and
+  a giant gold-bellied dragon dominating the sky on its island circuit.
 - **Sky spectacle** — aurora ribbons over the north at night, a rainbow
   arching from the sky-island waterfalls, three striped hot-air balloons
   drifting over the island, and a floating island with twin waterfalls pours into the
