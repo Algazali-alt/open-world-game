@@ -852,7 +852,29 @@ export function updateGame(G, dt, input) {
 
   const p = G.player;
   const groundHere = heightAt(p.x, p.z);
-  p.swimming = !p.inVehicle && groundHere < WATER_Y - 1.4 && p.y <= WATER_Y + 1.2;
+  // Veyrath sky events rotate every 60s: aurora freeze, storm updraft, rune gate
+  const skyPhase = Math.floor(G.elapsed / 60) % 3;
+  if (G.skyPhase !== skyPhase && G.elapsed > 5) {
+    G.skyPhase = skyPhase;
+    if (skyPhase === 0) banner(G, '🦌 Aurora freeze', 'The stag crown freezes Mirror Lake into an ice road');
+    else if (skyPhase === 1) banner(G, '🦅 Storm updraft', 'The eagle crown lifts every glider over Aurelia');
+    else banner(G, '🦁 Rune gate open', 'The lion crown opens a gate ring by the sky island — glide through it');
+  }
+  G.skyPhase = skyPhase;
+  const lake = placeById('lake');
+  const onFrozenLake = skyPhase === 0 && dist2d(p.x, p.z, lake.x, lake.z) < 150;
+  p.swimming = !p.inVehicle && !onFrozenLake && groundHere < WATER_Y - 1.4 && p.y <= WATER_Y + 1.2;
+  if (onFrozenLake && !p.inVehicle && p.y < WATER_Y + 1) p.y = WATER_Y + 1;
+  if (skyPhase === 2 && p.gliding && !G.gateClaimed) {
+    if (dist2d(p.x, p.z, -118, 448) < 42 && Math.abs(p.y - 150) < 34) {
+      G.gateClaimed = true;
+      G.coins += 50;
+      G.sfx.push('quest');
+      burst(G, p.x, p.y, p.z, [1,0.84,0.36], 60, 20);
+      banner(G, 'Through the rune gate!', '+50 coins · Veyrath bows a crown');
+    }
+  }
+  if (skyPhase !== 2) G.gateClaimed = false;
 
   if (p.inVehicle) {
     updateVehicle(G, dt, input, p.inVehicle);
@@ -926,7 +948,9 @@ export function updateGame(G, dt, input) {
     if (p.gliding) {
       G.stamina = clamp(G.stamina - dt * 0.18 * (G.elapsed < (G.mealUntil || 0) ? 0.5 : 1), 0, 1);
       p.speed = lerp(p.speed, Math.max(p.speed, 29), clamp(dt * 6, 0, 1));
-      p.vy = Math.max(p.vy - 62 * dt, -6.5);
+      p.vy = G.skyPhase === 1
+        ? Math.min(p.vy + 30 * dt, 9)
+        : Math.max(p.vy - 62 * dt, -6.5);
       if (Math.random() < dt * 9) {
         G.particles.push({
           x: p.x, y: p.y + 4, z: p.z, vx: -Math.sin(p.heading) * 9, vy: 1,

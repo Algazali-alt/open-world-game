@@ -42,7 +42,11 @@ assets — every polygon, note and name is produced by the code in `game/src/`:
   crowned heads (solar lion-dragon with a rune mane, aurora stag, storm
   eagle), feathered membrane wings, crystal spine, floating rune rings
   and a foxfire tail orb. Its crowns are real weak points — arrows that
-  strike a head crack the crown for 30 coins.
+  strike a head crack the crown for 30 coins. Every minute a crown
+  changes the world: the stag freezes Mirror Lake into an ice road, the
+  eagle raises a storm updraft that lifts gliders, and the lion opens a
+  rune gate by the sky island worth 50 coins to glide through.
+  (Veyrath hierarchy and sky events: Orion red-team.)
 - **Graphics overhaul** — multi-scale procedural terrain texture (grass
   patches, snow sparkle, sand ripples, rock strata, crystal flecks),
   near-camera grass/flowers/rocks, layered fog bands, dusk god-rays, and

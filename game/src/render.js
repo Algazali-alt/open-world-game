@@ -1324,9 +1324,9 @@ export function createRenderer(canvas) {
     }
     // three necks + heads, swaying independently, turning toward player
     const heads = [
-      { r: 0, up: 22, f: 52, scale: 1.25, kind: 'lion', glow: gold },
-      { r: -30, up: 14, f: 40, scale: 0.95, kind: 'stag', glow: teal },
-      { r: 30, up: 14, f: 40, scale: 0.95, kind: 'eagle', glow: storm },
+      { r: 0, up: 30, f: 56, scale: 1.65, kind: 'lion', glow: gold },
+      { r: -38, up: 13, f: 38, scale: 1.0, kind: 'stag', glow: teal },
+      { r: 38, up: 11, f: 48, scale: 1.0, kind: 'eagle', glow: storm },
     ];
     G.veyrathHeads = [];
     heads.forEach((head, hi) => {
@@ -1376,6 +1376,14 @@ export function createRenderer(canvas) {
       }
       glowDisc(hp[0], hp[1], hp[2], 34 * hs, head.glow, 0.34);
     });
+    // halo crown ring behind the center head (Orion signature)
+    const halo = P(Math.sin(elapsed * 1.95) * 5, 34, 44);
+    for (let rune = 0; rune < 18; rune++) {
+      const a = (rune / 18) * Math.PI * 2 + elapsed * 0.35;
+      sphere(halo[0] + Math.cos(a) * 62, halo[1] + Math.sin(a) * 62, halo[2],
+        3.2, 3.2, 3.2, rune % 3 === 0 ? teal : gold, { emissive: true, seg: 6, rings: 4 });
+    }
+    glowDisc(halo[0], halo[1], halo[2], 78, gold, 0.22);
     // rune rings
     for (let ring = 0; ring < 3; ring++) {
       const rp = P(0, 16 - ring * 9, 18 - ring * 16);
