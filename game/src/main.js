@@ -78,13 +78,15 @@ function stageShot(name) {
     horse.x = 150; horse.z = 642; horse.heading = -2.95;
     horse.y = heightAt(horse.x, horse.z) + 0.4;
     const griffin = G.vehicles.find((v) => v.kind === 'griffin');
-    griffin.x = 180; griffin.z = 664; griffin.heading = -1.95;
-    griffin.y = heightAt(griffin.x, griffin.z) + 26;
+    griffin.x = 152; griffin.z = 628; griffin.heading = -1.95;
+    griffin.y = heightAt(griffin.x, griffin.z) + 30;
     griffin.speed = 34; griffin.phase = 1.4;
-    griffin.driver = true;
-    G.player.inVehicle = griffin;
-    G.player.x = griffin.x; G.player.z = griffin.z;
-    G.player.y = griffin.y + 6.2;
+    griffin.driver = false;
+    G.player.inVehicle = null;
+    G.player.x = 186; G.player.z = 668;
+    G.player.y = heightAt(186, 668);
+    G.player.heading = -2.75;
+    G.ultMeter = 1;
     const unicorn = G.vehicles.find((v) => v.kind === 'unicorn');
     unicorn.x = 222; unicorn.z = 626; unicorn.heading = -2.4;
     unicorn.y = heightAt(unicorn.x, unicorn.z) + 0.4;
@@ -93,7 +95,11 @@ function stageShot(name) {
     G.fox.x = 196; G.fox.z = 640; G.fox.heading = -2.2;
     G.foxFrozen = true;
     G.skyPhase = 0;
-    G.camera = { yaw: -2.88, pitch: 0.22, dist: 60 };
+    G.festivalAnnounced = true;
+    G.achievements = new Set(['first-flight','unicorn-rider','sovereign','rich','explorer','golem-slayer','angler','perch-master']);
+    G.lanternCompanion = true; G.sovereignTitle = true; G.commissionDay = 1;
+    G.banner = null;
+    G.camera = { yaw: -2.88, pitch: 0.14, dist: 40 };
     refreshObjective(G);
   } else if (name === 'map') {
     G.timeOfDay = 10.2;
