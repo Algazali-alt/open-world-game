@@ -954,6 +954,25 @@ export function updateGame(G, dt, input) {
       G.sfx.push('quest');
     }
   }
+  // Griffin taming: bond levels unlock stronger flight
+  if (p.inVehicle && p.inVehicle.kind === 'griffin') {
+    const bond = G.griffinBond || 0;
+    if (bond >= 3 && input.sprint) {
+      p.inVehicle.speed = Math.min(p.inVehicle.speed + 26 * dt, 118);
+      if (Math.random() < dt * 18) {
+        G.particles.push({
+          x: p.x, y: p.y + 4, z: p.z, vx: 0, vy: -2, vz: 0,
+          life: 0.7, maxLife: 0.7, size: 1.7,
+          color: [1,0.84,0.48], gravity: 0, alpha: 0.9,
+        });
+      }
+    }
+    if (bond >= 5 && !G.griffinMaster) {
+      G.griffinMaster = true;
+      G.coins += 200;
+      banner(G, '🦅 Griffin Master', 'All perches bonded · sovereign boost unlocked · +200 coins');
+    }
+  }
   // Daily commission: rotating bounty by day of year
   {
     const day = Math.floor(G.elapsed / 480) + 1;
