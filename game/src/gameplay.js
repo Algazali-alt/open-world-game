@@ -192,7 +192,7 @@ export function createGame() {
     birds: [],
     particles: [],
     collectibles: [],
-    coins: 0, shards: 0, ultMeter: 0.35, ultUntil: 0, veyrathCrowns: { solar: 3, aurora: 3, storm: 3 }, veyrathDownUntil: 0, veyrathRoarAt: 0, perchesFound: new Set(), griffinBond: 0,
+    coins: 0, shards: 0, ultMeter: 0.35, ultUntil: 0, veyrathCrowns: { solar: 3, aurora: 3, storm: 3 }, veyrathDownUntil: 0, veyrathRoarAt: 0, perchesFound: new Set(), griffinBond: 0, unicornBond: 0, unicornTrailAt: 0,
     hearts: 5, stamina: 1,
     questIndex: 0, questData: {},
     objective: null, routePoints: [], routeTimer: 0,
@@ -903,6 +903,23 @@ export function updateGame(G, dt, input) {
     if (dist2d(p.x, p.z, castle.x, castle.z) < 420) {
       banner(G, 'VEYRATH ROARS', 'The three crowns turn toward you — arrows ready (J)');
       G.sfx.push('quest');
+    }
+  }
+  // Unicorn bond: galloping leaves a flower-light trail and charges ultimate
+  if (p.inVehicle && p.inVehicle.kind === 'unicorn' && Math.abs(p.inVehicle.speed) > 30) {
+    if (G.elapsed > (G.unicornTrailAt || 0)) {
+      G.unicornTrailAt = G.elapsed + 0.12;
+      G.particles.push({
+        x: p.x + (Math.random() - 0.5) * 5, y: p.y + 1.2, z: p.z + (Math.random() - 0.5) * 5,
+        vx: 0, vy: 2.4, vz: 0, life: 1.4, maxLife: 1.4, size: 1.5,
+        color: [[1,0.62,0.78],[0.62,0.92,1],[1,0.88,0.52]][Math.floor(Math.random()*3)],
+        gravity: -1, alpha: 0.9,
+      });
+      G.ultMeter = clamp((G.ultMeter || 0) + 0.0016, 0, 1);
+    }
+    if (input.jump && p.y <= heightAt(p.x, p.z) + 3) {
+      p.inVehicle.y = (p.inVehicle.y || p.y) + 16;
+      banner(G, '🦄 Unicorn leap', 'Crystal horn high jump');
     }
   }
   // Griffin perches: land the griffin near a perch spire to bond
