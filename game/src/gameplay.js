@@ -954,6 +954,14 @@ export function updateGame(G, dt, input) {
       G.sfx.push('quest');
     }
   }
+  // Troop-escorted caravan: bigger escort, bigger payout
+  if (G.troops >= 8 && dist2d(p.x, p.z, 180, 664) < 50 &&
+      (!G.escortAt || G.elapsed > G.escortAt)) {
+    G.escortAt = G.elapsed + 240;
+    const pay = 80 + G.troops * 5;
+    G.coins += pay;
+    banner(G, '🐴 Caravan escorted', `${G.troops} troops · +${pay} coins`);
+  }
   // Tower counterattack: golems raid a held tower; defend it
   if (G.towers && Object.keys(G.towers).length > 0 &&
       (!G.raidAt || G.elapsed > G.raidAt)) {
