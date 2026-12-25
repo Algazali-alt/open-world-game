@@ -1181,7 +1181,7 @@ export function createRenderer(canvas) {
         ctx.stroke();
       }
     }
-    const rainbowAlpha = G.coverSpectacle ? 0.14 : (G.weather === 'rain' ? 0.16 : 0.52);
+    const rainbowAlpha = G.coverSpectacle ? 0 : (G.weather === 'rain' ? 0.16 : 0.52);
     const cx = -118, cz = 448, baseY = WATER_Y + 4;
     const bands = [[0.96,0.36,0.32], [0.98,0.66,0.26], [0.98,0.90,0.36], [0.42,0.82,0.48], [0.36,0.62,0.96], [0.66,0.46,0.92]];
     bands.forEach((col, band) => {
