@@ -94,11 +94,13 @@ function stageShot(name) {
     golem.x = 142; golem.z = 598; golem.heading = 2.4; golem.hp = 2;
     G.fox.x = 196; G.fox.z = 640; G.fox.heading = -2.2;
     G.foxFrozen = true;
-    G.skyPhase = 0;
+    G.skyPhase = 2;
     G.festivalAnnounced = true;
     G.achievements = new Set(['first-flight','unicorn-rider','sovereign','rich','explorer','golem-slayer','angler','perch-master']);
     G.lanternCompanion = true; G.sovereignTitle = true; G.commissionDay = 1;
     G.banner = null;
+    G.elapsed = 140;
+    G.coverSpectacle = true; G.skyEventAt = 1e9;
     G.camera = { yaw: -2.88, pitch: 0.14, dist: 40 };
     refreshObjective(G);
   } else if (name === 'map') {
@@ -157,7 +159,7 @@ function stageTitle() {
   ui.screen = 'title';
   G.timeOfDay = 19.15;
   G.elapsed = 42;
-  G.skyPhase = 0;
+  G.skyPhase = 2;
   const hx = 150, hz = 660;
   G.player.x = hx; G.player.z = hz;
   G.player.y = Math.max(heightAt(hx, hz), 2.2);
