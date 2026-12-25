@@ -954,6 +954,29 @@ export function updateGame(G, dt, input) {
       G.sfx.push('quest');
     }
   }
+  // Crown Expedition (Orion): recruit troops, capture three towers
+  if (!G.troops) G.troops = 0;
+  if (!G.towers) G.towers = {};
+  if (dist2d(p.x, p.z, 180, 664) < 40 && G.coins >= 10 && G.troops < 24 &&
+      (!G.recruitAt || G.elapsed > G.recruitAt)) {
+    G.recruitAt = G.elapsed + 4;
+    G.coins -= 10; G.troops += 1;
+    if (G.troops === 12) banner(G, '⚔️ Crown Expedition ready', '12 troops recruited — capture the towers');
+    else toast(G, `⚔️ Troop recruited (${G.troops}/24)`);
+  }
+  const towerSpots = [[-200,300],[420,80],[-60,-420]];
+  towerSpots.forEach(([tx,tz], i) => {
+    if (!G.towers[i] && G.troops >= 6 && dist2d(p.x, p.z, tx, tz) < 55) {
+      G.towers[i] = true;
+      G.coins += 150;
+      banner(G, '🏰 Tower captured', (i+1) + ' / 3 · faction banner raised · +150 coins');
+      burst(G, tx, groundHeight(tx,tz) + 30, tz, [1,0.84,0.48], 60, 20);
+      if (Object.keys(G.towers).length >= 3 && !G.crownMaster) {
+        G.crownMaster = true; G.coins += 500;
+        banner(G, '👑 Crown Expedition complete', 'All towers held · +500 coins');
+      }
+    }
+  });
   // Living city: market price index swings with festival + demand;
   // selling fish/shards at plaza uses it
   const festival = (G.timeOfDay > 17.5 && G.timeOfDay < 21);
