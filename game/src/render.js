@@ -1396,12 +1396,13 @@ export function createRenderer(canvas) {
     const castle = placeById('castle');
     const t = elapsed * 0.030 - 1.78;
     const cx = castle.x - 90, cz = castle.z + 130;
-    const x = cx + Math.cos(t) * 330, z = cz + Math.sin(t) * 330;
-    const y = 118 + Math.sin(elapsed * 0.5) * 12;
+    let x = cx + Math.cos(t) * 330, z = cz + Math.sin(t) * 330;
+    let y = 118 + Math.sin(elapsed * 0.5) * 12;
+    if (G.coverSpectacle) { x = 120; z = 470; y = 96; }
     const heading = t + Math.PI / 2;
     const sinH = Math.sin(heading), cosH = Math.cos(heading);
     const F = [sinH, cosH], R = [cosH, -sinH];
-    const DS = 6.4;
+    const DS = G.coverSpectacle ? 11.5 : 6.4;
     const P = (r, up, f) => [x + (R[0] * r + F[0] * f) * DS, y + up * DS, z + (R[1] * r + F[1] * f) * DS];
     const body = mix([0.03,0.16,0.20], [0.10,0.52,0.48], 0.38 + night * 0.25);
     const gold = [1,0.72,0.30], teal = [0.36,0.94,0.84], storm = [0.62,0.78,1];
