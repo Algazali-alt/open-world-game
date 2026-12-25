@@ -1,0 +1,5 @@
+cover metrics V66
+veyrath golden mass: center frame, cropped top edge
+heads countable at 160px: not yet (diagnosis V64)
+hero: foreground center, under 10% frame height approx
+banner: none
