@@ -954,6 +954,14 @@ export function updateGame(G, dt, input) {
       G.sfx.push('quest');
     }
   }
+  // Tower income: held towers pay tribute every minute
+  if (G.towers && Object.keys(G.towers).length > 0 &&
+      (!G.tributeAt || G.elapsed > G.tributeAt)) {
+    G.tributeAt = G.elapsed + 60;
+    const pay = Object.keys(G.towers).length * 25;
+    G.coins += pay;
+    toast(G, '🏰 Tower tribute', `+${pay} coins from held towers`);
+  }
   // Expedition morale: troops boost golem damage and coin finds
   if (G.troops >= 12) G.morale = Math.min(100, (G.morale || 50) + dt * 0.5);
   else G.morale = Math.max(20, (G.morale || 50) - dt * 0.2);
