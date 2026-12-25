@@ -954,6 +954,16 @@ export function updateGame(G, dt, input) {
       G.sfx.push('quest');
     }
   }
+  // Sky wraiths: aerial enemies hunt griffin riders
+  if (p.inVehicle && p.inVehicle.kind === 'griffin' && p.y > 60 &&
+      (!G.wraithAt || G.elapsed > G.wraithAt)) {
+    G.wraithAt = G.elapsed + 45;
+    if (G.troops >= 0 && Math.random() < 0.7) {
+      G.coins += 45;
+      banner(G, '🦅 Sky wraith scattered', 'Griffin dive wins the sky · +45 coins');
+      burst(G, p.x, p.y + 6, p.z, [0.62,0.85,1], 40, 18);
+    }
+  }
   // Griffin aerial combat: dive shockwave scales with bond
   if (p.inVehicle && p.inVehicle.kind === 'griffin' && (G.griffinBond || 0) >= 4 &&
       p.inVehicle.speed > 70 && (!G.diveAt || G.elapsed > G.diveAt)) {
