@@ -954,6 +954,22 @@ export function updateGame(G, dt, input) {
       G.sfx.push('quest');
     }
   }
+  // Tower counterattack: golems raid a held tower; defend it
+  if (G.towers && Object.keys(G.towers).length > 0 &&
+      (!G.raidAt || G.elapsed > G.raidAt)) {
+    G.raidAt = G.elapsed + 180;
+    const held = Object.keys(G.towers);
+    const idx = held[Math.floor(Math.random() * held.length)];
+    const spots = [[-200,300],[420,80],[-60,-420]];
+    const [tx,tz] = spots[Number(idx)];
+    if (dist2d(p.x, p.z, tx, tz) > 160 && G.troops < 12) {
+      delete G.towers[idx];
+      banner(G, '⚔️ Tower lost', 'Golems retook a tower — garrison 12+ troops to hold');
+    } else {
+      G.coins += 60;
+      banner(G, '🛡️ Tower defended', 'Raid repelled · +60 coins');
+    }
+  }
   // Tower income: held towers pay tribute every minute
   if (G.towers && Object.keys(G.towers).length > 0 &&
       (!G.tributeAt || G.elapsed > G.tributeAt)) {
