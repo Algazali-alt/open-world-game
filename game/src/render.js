@@ -1935,6 +1935,7 @@ export function createRenderer(canvas) {
 
     drawBirds(G);
 
+    if (G.coverSpectacle) labels.length = 0;
     labels.sort((a, b) => b.depth - a.depth);
     let glowsDrawn = 0;
     for (const l of labels) {
