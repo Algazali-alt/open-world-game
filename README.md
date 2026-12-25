@@ -11,6 +11,26 @@ again through twelve linked tasks.
 
 ![Aurelia Drift at golden hour](screenshots/1-cover.jpg)
 
+## Systems at a glance
+
+- **VEYRATH, Chimera of Three Crowns** — a serpentine three-headed sky
+  chimera (solar lion-dragon, aurora stag, storm eagle) circles Castle
+  Veyra; shoot its crowns, survive phase-two storm bolts, and its sky
+  events freeze the lake, lift gliders and open rune gates.
+- **Griffin & unicorn mounts** — free-flight griffin with dive, boost,
+  sky rings, perch bonding, aerial combat and sky wraiths; a rare
+  crystal-horn unicorn with aurora mane and flower-light trail.
+- **Crown Expedition** — recruit up to 24 banner troops, capture three
+  towers for tribute, defend them from golem counterattacks, escort
+  caravans, and manage expedition morale.
+- **Living city economy** — dynamic market prices, night-market festival,
+  fish trading, caravan escorts and daily commissions.
+- **Atlas Sovereign ultimate** — a second hero form (white-gold cloak,
+  crown orbs, spectral chimera arm) that claims sovereign shrines.
+- Fishing, cooking, buried treasure, archery, achievements, landmark
+  climbing, a fox companion (Pip), touch controls for phones, and a
+  full save system — all procedural, no external assets.
+
 ## The world
 
 One generated island, roughly 2 km across, with no loading screens and no
