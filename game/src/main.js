@@ -100,7 +100,7 @@ function stageShot(name) {
     G.lanternCompanion = true; G.sovereignTitle = true; G.commissionDay = 1;
     G.banner = null;
     G.elapsed = 140;
-    G.coverSpectacle = true; G.skyEventAt = 1e9;
+    G.coverSpectacle = true; G.skyEventAt = 1e9; G.troops = 12;
     G.camera = { yaw: -2.88, pitch: -0.08, dist: 46 };
     refreshObjective(G);
   } else if (name === 'map') {
