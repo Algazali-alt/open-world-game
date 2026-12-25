@@ -954,6 +954,15 @@ export function updateGame(G, dt, input) {
       G.sfx.push('quest');
     }
   }
+  // Living city: market price index swings with festival + demand;
+  // selling fish/shards at plaza uses it
+  const festival = (G.timeOfDay > 17.5 && G.timeOfDay < 21);
+  G.priceIndex = festival ? 1.6 : (G.timeOfDay > 11 && G.timeOfDay < 14 ? 1.3 : 1.0);
+  if (festival && !G.festivalAnnounced) {
+    G.festivalAnnounced = true;
+    banner(G, '🏮 Night market open', 'Prices +60% at Port Aurelia plaza');
+  }
+  if (!festival) G.festivalAnnounced = false;
   // Sovereign shrines: only the Atlas Sovereign can claim them
   if (G.ultimateOn) {
     const shrines = [[-420,-180],[330,-330],[0,120]];
