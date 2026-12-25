@@ -1659,6 +1659,23 @@ export function createRenderer(canvas) {
     drawSkyIsland(G);
     drawDragon(G);
     drawTownLife(G);
+    // Crown Expedition formation: banner troops follow the hero
+    if (G.troops > 0) {
+      const p = G.player;
+      for (let i = 0; i < Math.min(G.troops, 24); i++) {
+        const row = Math.floor(i / 4), col = i % 4;
+        const back = 10 + row * 7, side = (col - 1.5) * 6;
+        const tx = p.x - Math.sin(p.heading) * back + Math.cos(p.heading) * side;
+        const tz = p.z - Math.cos(p.heading) * back - Math.sin(p.heading) * side;
+        const ty = Math.max(heightAt(tx, tz), WATER_Y);
+        sphere(tx, ty + 3.4, tz, 1.5, 2.6, 3.4, [0.16,0.42,0.46], { seg: 7, rings: 5 });
+        sphere(tx, ty + 6.6, tz, 1.1, 1.2, 1.6, [0.92,0.76,0.58], { seg: 7, rings: 5 });
+        if (i % 4 === 0) {
+          cone(tx, ty + 11, tz, 0.3, 7, 1, [1,0.72,0.30], { emissive: true });
+          sphere(tx + 1.6, ty + 13.4, tz, 1.8, 1.1, 0.4, [0.14,0.72,0.66], { emissive: true, seg: 6, rings: 4 });
+        }
+      }
+    }
 
     for (const b of G.world.buildings) {
       if (dist2d(b.x, b.z, cam.x, cam.z) < 1150) drawBuilding(b);
