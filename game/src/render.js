@@ -1398,7 +1398,7 @@ export function createRenderer(canvas) {
     const cx = castle.x - 90, cz = castle.z + 130;
     let x = cx + Math.cos(t) * 330, z = cz + Math.sin(t) * 330;
     let y = 118 + Math.sin(elapsed * 0.5) * 12;
-    if (G.coverSpectacle) { x = 230; z = 430; y = 78; }
+    if (G.coverSpectacle) { x = 190; z = 440; y = 70; }
     const heading = t + Math.PI / 2;
     const sinH = Math.sin(heading), cosH = Math.cos(heading);
     const F = [sinH, cosH], R = [cosH, -sinH];
