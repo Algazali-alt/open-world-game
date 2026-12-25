@@ -954,6 +954,13 @@ export function updateGame(G, dt, input) {
       G.sfx.push('quest');
     }
   }
+  // Griffin aerial combat: dive shockwave scales with bond
+  if (p.inVehicle && p.inVehicle.kind === 'griffin' && (G.griffinBond || 0) >= 4 &&
+      p.inVehicle.speed > 70 && (!G.diveAt || G.elapsed > G.diveAt)) {
+    G.diveAt = G.elapsed + 6;
+    burst(G, p.x, p.y, p.z, [1,0.84,0.48], 36, 16);
+    G.ultMeter = clamp((G.ultMeter || 0) + 0.08, 0, 1);
+  }
   // Troop-escorted caravan: bigger escort, bigger payout
   if (G.troops >= 8 && dist2d(p.x, p.z, 180, 664) < 50 &&
       (!G.escortAt || G.elapsed > G.escortAt)) {
