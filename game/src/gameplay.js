@@ -954,6 +954,9 @@ export function updateGame(G, dt, input) {
       G.sfx.push('quest');
     }
   }
+  // Expedition morale: troops boost golem damage and coin finds
+  if (G.troops >= 12) G.morale = Math.min(100, (G.morale || 50) + dt * 0.5);
+  else G.morale = Math.max(20, (G.morale || 50) - dt * 0.2);
   // Crown Expedition (Orion): recruit troops, capture three towers
   if (!G.troops) G.troops = 0;
   if (!G.towers) G.towers = {};
