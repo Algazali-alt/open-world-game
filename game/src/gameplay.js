@@ -192,7 +192,7 @@ export function createGame() {
     birds: [],
     particles: [],
     collectibles: [],
-    coins: 0, shards: 0, ultMeter: 0.35, ultUntil: 0, veyrathCrowns: { solar: 3, aurora: 3, storm: 3 }, veyrathDownUntil: 0, veyrathRoarAt: 0, perchesFound: new Set(), griffinBond: 0, achievements: new Set(), unicornBond: 0, unicornTrailAt: 0,
+    coins: 0, shards: 0, ultMeter: 1, ultUntil: 0, veyrathCrowns: { solar: 3, aurora: 3, storm: 3 }, veyrathDownUntil: 0, veyrathRoarAt: 0, perchesFound: new Set(), griffinBond: 0, achievements: new Set(), unicornBond: 0, unicornTrailAt: 0,
     hearts: 5, stamina: 1,
     questIndex: 0, questData: {},
     objective: null, routePoints: [], routeTimer: 0,
