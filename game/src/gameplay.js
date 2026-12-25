@@ -954,6 +954,24 @@ export function updateGame(G, dt, input) {
       G.sfx.push('quest');
     }
   }
+  // Sovereign shrines: only the Atlas Sovereign can claim them
+  if (G.ultimateOn) {
+    const shrines = [[-420,-180],[330,-330],[0,120]];
+    shrines.forEach(([sx,sz], i) => {
+      if (!G.shrines) G.shrines = {};
+      if (!G.shrines[i] && dist2d(p.x, p.z, sx, sz) < 60) {
+        G.shrines[i] = true;
+        G.coins += 120;
+        banner(G, '👑 Sovereign shrine claimed', (i+1) + ' / 3 · +120 coins');
+        burst(G, p.x, p.y + 10, p.z, [1,0.84,0.48], 50, 16);
+        if (Object.keys(G.shrines).length >= 3 && !G.shrineMaster) {
+          G.shrineMaster = true;
+          G.coins += 400;
+          banner(G, '✨ Atlas Sovereign Ascendant', 'All shrines claimed · +400 coins');
+        }
+      }
+    });
+  }
   // Veyrath phase two: when one crown shatters, storm bolts rain
   // near the castle; dodge or take cover
   if (G.boss && G.boss.crowns &&
