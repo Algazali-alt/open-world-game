@@ -954,6 +954,22 @@ export function updateGame(G, dt, input) {
       G.sfx.push('quest');
     }
   }
+  // Veyrath phase two: when one crown shatters, storm bolts rain
+  // near the castle; dodge or take cover
+  if (G.boss && G.boss.crowns &&
+      Object.values(G.boss.crowns).some((hp) => hp <= 0) &&
+      dist2d(p.x, p.z, 330, -330) < 420 &&
+      (!G.boltAt || G.elapsed > G.boltAt)) {
+    G.boltAt = G.elapsed + 7;
+    const bx = p.x + (Math.random() - 0.5) * 60;
+    const bz = p.z + (Math.random() - 0.5) * 60;
+    burst(G, bx, groundHeight(bx, bz) + 26, bz, [0.62,0.85,1], 26, 18);
+    if (dist2d(p.x, p.z, bx, bz) < 14 && !G.ultimateOn) {
+      G.hearts = Math.max(1, G.hearts - 1); banner(G, '⚡ Storm bolt', 'Veyrath phase two — keep moving');
+    } else if (G.ultimateOn) {
+      G.ultMeter = clamp((G.ultMeter || 0) + 0.1, 0, 1);
+    }
+  }
   // Unicorn blessing: riding the unicorn through Crystal Grove at
   // night charges ultimate and heals
   if (p.inVehicle && p.inVehicle.kind === 'unicorn' &&
