@@ -101,7 +101,7 @@ function stageShot(name) {
     G.banner = null;
     G.elapsed = 140;
     G.coverSpectacle = true; G.skyEventAt = 1e9;
-    G.camera = { yaw: -2.88, pitch: 0.14, dist: 40 };
+    G.camera = { yaw: -2.88, pitch: -0.08, dist: 46 };
     refreshObjective(G);
   } else if (name === 'map') {
     G.timeOfDay = 10.2;
