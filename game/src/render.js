@@ -1647,7 +1647,7 @@ export function createRenderer(canvas) {
       }
     }
 
-    drawClouds(G);
+    if (!G.coverSpectacle) drawClouds(G);
     drawAirship(G);
     drawAuroraRainbow(G);
     drawBalloons(G);
