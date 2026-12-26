@@ -660,6 +660,10 @@ export function drawUI(ctx, G, ui, W, H, mouse) {
     // halo ring
     ctx.strokeStyle='rgba(255,211,77,0.85)'; ctx.lineWidth=3;
     ctx.beginPath(); ctx.arc(W*0.5,H*0.16,H*0.11,0,Math.PI*2); ctx.stroke();
+    ctx.strokeStyle='rgba(45,230,200,0.35)'; ctx.lineWidth=2;
+    for (const sgn of [-1,1]) for (let k=0;k<4;k++){ ctx.beginPath(); ctx.moveTo(W*0.5,H*0.60); ctx.quadraticCurveTo(W*(0.5+sgn*(0.20+k*0.07)),H*(0.42+k*0.04),W*(0.5+sgn*(0.34+k*0.045)),H*(0.50+k*0.035)); ctx.stroke(); }
+    ctx.fillStyle='rgba(255,230,150,0.9)';
+    for (let i=0;i<60;i++){ ctx.beginPath(); ctx.arc(((i*173)%100)/100*W, H*(0.62+((i*61)%30)/100), 2,0,Math.PI*2); ctx.fill(); }
     // ground + hero silhouette
     ctx.fillStyle='#04120e'; ctx.fillRect(0,H*0.82,W,H*0.18);
     ctx.fillStyle='#000';

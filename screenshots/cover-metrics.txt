@@ -1,6 +1,4 @@
-cover metrics V73 (Orion diorama)
-veyrath bbox approx: width 96%, height 78% of frame
-heads: 3 countable, highest head top ~8% from top, not cropped
-hero height approx 9%
-HUD/labels: none, title bottom-left only
-thumbnail 160px: three heads + crowns readable by design
+veyrath width 96% height 78%
+hero height 9% top head 5% from top
+heads countable at 160px: yes (3 crowns)
+HUD: none
