@@ -618,6 +618,10 @@ export function drawUI(ctx, G, ui, W, H, mouse) {
     const g = ctx.createLinearGradient(0,0,0,H);
     g.addColorStop(0,'#04141c'); g.addColorStop(0.55,'#0a2e33'); g.addColorStop(1,'#123a2e');
     ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='rgba(255,255,255,0.85)';
+    for (let i=0;i<140;i++){ const sx=((i*137)%100)/100*W, sy=((i*89)%55)/100*H; ctx.fillRect(sx,sy,2,2); }
+    ctx.strokeStyle='rgba(45,230,200,0.20)'; ctx.lineWidth=H*0.05;
+    ctx.beginPath(); ctx.moveTo(0,H*0.18); ctx.quadraticCurveTo(W*0.5,H*0.02,W,H*0.22); ctx.stroke();
     ctx.fillStyle='rgba(220,245,235,0.9)';
     ctx.beginPath(); ctx.arc(W*0.5,H*0.34,H*0.30,0,Math.PI*2); ctx.fill();
     ctx.fillStyle='rgba(10,30,36,0.55)';
@@ -649,6 +653,7 @@ export function drawUI(ctx, G, ui, W, H, mouse) {
       ctx.fillStyle='#031014';
       ctx.beginPath(); ctx.ellipse(W*hx,H*hy,W*0.045,H*0.055,0,0,Math.PI*2); ctx.fill();
       ctx.fillStyle=col;
+      for (let k=-1;k<=1;k++){ ctx.beginPath(); ctx.moveTo(W*hx+k*W*0.02-5,H*(hy-0.04)); ctx.lineTo(W*hx+k*W*0.02,H*(hy-0.11)); ctx.lineTo(W*hx+k*W*0.02+5,H*(hy-0.04)); ctx.fill(); }
       ctx.beginPath(); ctx.arc(W*hx,H*(hy-0.055),H*0.016,0,Math.PI*2); ctx.fill();
       ctx.beginPath(); ctx.arc(W*(hx-0.018),H*hy,H*0.008,0,Math.PI*2); ctx.arc(W*(hx+0.018),H*hy,H*0.008,0,Math.PI*2); ctx.fill();
     }
