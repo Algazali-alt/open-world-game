@@ -558,6 +558,7 @@ function drawHelp(ctx, W, H) {
 }
 
 function drawTitle(ctx, G, ui, W, H, mouse) {
+  drawDiorama(ctx, W, H);
   const grad = ctx.createLinearGradient(0, 0, 0, H);
   grad.addColorStop(0, 'rgba(1,10,14,0.72)');
   grad.addColorStop(0.45, 'rgba(2,26,30,0.34)');
@@ -613,8 +614,7 @@ function drawTitle(ctx, G, ui, W, H, mouse) {
   ctx.fillText('WASD move · mouse orbits · F talk · E drive · M map — headphones recommended ♪', W / 2, H - 30);
 }
 
-export function drawUI(ctx, G, ui, W, H, mouse) {
-  if (G.coverSpectacle) {
+function drawDiorama(ctx, W, H) {
     const g = ctx.createLinearGradient(0,0,0,H);
     g.addColorStop(0,'#04141c'); g.addColorStop(0.55,'#0a2e33'); g.addColorStop(1,'#123a2e');
     ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
@@ -672,8 +672,9 @@ export function drawUI(ctx, G, ui, W, H, mouse) {
     ctx.beginPath(); ctx.moveTo(W*0.512,H*0.88); ctx.lineTo(W*0.53,H*0.84); ctx.stroke();
     ctx.font='900 34px Georgia, serif'; ctx.textAlign='left'; ctx.fillStyle='#eafff8';
     ctx.fillText('AURELIA DRIFT', 28, H-28);
-    return;
-  }
+}
+export function drawUI(ctx, G, ui, W, H, mouse) {
+  if (G.coverSpectacle) { drawDiorama(ctx, W, H); return; }
   if (ui.screen === 'title') {
     drawTitle(ctx, G, ui, W, H, mouse);
     if (ui.showHelp) drawHelp(ctx, W, H);
