@@ -589,19 +589,19 @@ function drawTitle(ctx, G, ui, W, H, mouse) {
   ctx.shadowBlur = 16;
   ctx.font = '800 22px "Trebuchet MS", sans-serif';
   ctx.fillStyle = GOLD;
-  ctx.fillText('✦  A N   O P E N - W O R L D   A T L A S  ✦', W / 2, H * 0.16);
-  ctx.font = '900 104px Georgia, serif';
+  ctx.fillText('✦  A N   O P E N - W O R L D   A T L A S  ✦', W / 2, H * 0.74);
+  ctx.font = '900 54px Georgia, serif';
   ctx.shadowColor = 'rgba(45,230,200,0.85)';
   ctx.shadowBlur = 34;
   ctx.fillStyle = '#eafff8';
-  ctx.fillText('AURELIA DRIFT', W / 2, H * 0.16 + 96);
+  ctx.fillText('AURELIA DRIFT', W / 2, H * 0.74 + 52);
   ctx.font = 'italic 600 24px Georgia, serif';
   ctx.fillStyle = '#ffe9b0';
-  ctx.fillText('The map tore. The island scattered. Walk it whole again.', W / 2, H * 0.16 + 142);
+  ctx.fillText('The map tore. The island scattered. Walk it whole again.', W / 2, H * 0.74 + 82);
   ctx.shadowBlur = 0;
   ctx.font = '600 17px "Trebuchet MS", sans-serif';
   ctx.fillStyle = 'rgba(234,246,255,0.92)';
-  ctx.fillText('12 landmarks · 12 tasks · griffin flight · VEYRATH, Chimera of Three Crowns', W / 2, H * 0.16 + 180);
+  ctx.fillText('12 landmarks · 12 tasks · griffin flight · VEYRATH, Chimera of Three Crowns', W / 2, H * 0.74 + 108);
   for (const b of titleButtons(W, H, ui.hasSave)) {
     const hover = mouse && mouse.x >= b.x && mouse.x <= b.x + b.w && mouse.y >= b.y && mouse.y <= b.y + b.h;
     panel(ctx, b.x, b.y, b.w, b.h, 27, hover ? 'rgba(255,211,77,0.92)' : 'rgba(7,27,37,0.82)');
