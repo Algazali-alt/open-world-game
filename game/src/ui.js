@@ -674,7 +674,6 @@ function drawDiorama(ctx, W, H) {
     ctx.fillText('AURELIA DRIFT', 28, H-28);
 }
 export function drawUI(ctx, G, ui, W, H, mouse) {
-  if (G.coverSpectacle) { drawDiorama(ctx, W, H); return; }
   if (ui.screen === 'title') {
     drawTitle(ctx, G, ui, W, H, mouse);
     if (ui.showHelp) drawHelp(ctx, W, H);
