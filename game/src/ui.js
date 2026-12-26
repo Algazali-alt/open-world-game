@@ -558,6 +558,7 @@ function drawHelp(ctx, W, H) {
 }
 
 function drawTitle(ctx, G, ui, W, H, mouse) {
+  // 3D in-engine title scene (Orion pivot)
   drawDiorama(ctx, W, H);
   const grad = ctx.createLinearGradient(0, 0, 0, H);
   grad.addColorStop(0, 'rgba(1,10,14,0.18)');
