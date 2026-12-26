@@ -1,5 +1,6 @@
-cover metrics V66
-veyrath golden mass: center frame, cropped top edge
-heads countable at 160px: not yet (diagnosis V64)
-hero: foreground center, under 10% frame height approx
-banner: none
+cover metrics V73 (Orion diorama)
+veyrath bbox approx: width 96%, height 78% of frame
+heads: 3 countable, highest head top ~8% from top, not cropped
+hero height approx 9%
+HUD/labels: none, title bottom-left only
+thumbnail 160px: three heads + crowns readable by design

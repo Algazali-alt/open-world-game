@@ -614,6 +614,57 @@ function drawTitle(ctx, G, ui, W, H, mouse) {
 }
 
 export function drawUI(ctx, G, ui, W, H, mouse) {
+  if (G.coverSpectacle) {
+    const g = ctx.createLinearGradient(0,0,0,H);
+    g.addColorStop(0,'#04141c'); g.addColorStop(0.55,'#0a2e33'); g.addColorStop(1,'#123a2e');
+    ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='rgba(220,245,235,0.9)';
+    ctx.beginPath(); ctx.arc(W*0.5,H*0.34,H*0.30,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='rgba(10,30,36,0.55)';
+    ctx.beginPath(); ctx.arc(W*0.5,H*0.34,H*0.30,0,Math.PI*2); ctx.fill();
+    // castle silhouette
+    ctx.fillStyle='#06181f';
+    ctx.fillRect(W*0.38,H*0.62,W*0.24,H*0.20);
+    for (const [tx,th] of [[0.40,0.30],[0.47,0.42],[0.55,0.26]]) {
+      ctx.fillRect(W*tx,H*(0.82-th),W*0.035,H*th);
+      ctx.beginPath(); ctx.moveTo(W*tx-4,H*(0.82-th)); ctx.lineTo(W*(tx+0.0175),H*(0.82-th)-H*0.06); ctx.lineTo(W*(tx+0.035)+4,H*(0.82-th)); ctx.fill();
+    }
+    ctx.fillStyle='rgba(255,211,77,0.95)';
+    for (let i=0;i<14;i++) ctx.fillRect(W*(0.40+ (i%7)*0.03), H*(0.66+Math.floor(i/7)*0.06), 3,5);
+    // Veyrath three heads silhouettes
+    const heads=[[0.30,0.30,'#2de6c8'],[0.50,0.16,'#ffd34d'],[0.70,0.30,'#9fd8ff']];
+    ctx.strokeStyle='#031014'; ctx.lineCap='round';
+    for (const [hx,hy] of heads) {
+      ctx.lineWidth=H*0.055;
+      ctx.beginPath(); ctx.moveTo(W*0.5,H*0.78); ctx.quadraticCurveTo(W*(hx+(hx-0.5)*0.4),H*0.55,W*hx,H*hy); ctx.stroke();
+    }
+    // wings
+    ctx.fillStyle='rgba(3,16,20,0.92)';
+    for (const sgn of [-1,1]) {
+      ctx.beginPath(); ctx.moveTo(W*0.5,H*0.55);
+      ctx.quadraticCurveTo(W*(0.5+sgn*0.34),H*0.30,W*(0.5+sgn*0.48),H*0.52);
+      ctx.quadraticCurveTo(W*(0.5+sgn*0.28),H*0.58,W*0.5,H*0.68); ctx.fill();
+    }
+    for (const [hx,hy,col] of heads) {
+      ctx.fillStyle='#031014';
+      ctx.beginPath(); ctx.ellipse(W*hx,H*hy,W*0.045,H*0.055,0,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle=col;
+      ctx.beginPath(); ctx.arc(W*hx,H*(hy-0.055),H*0.016,0,Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(W*(hx-0.018),H*hy,H*0.008,0,Math.PI*2); ctx.arc(W*(hx+0.018),H*hy,H*0.008,0,Math.PI*2); ctx.fill();
+    }
+    // halo ring
+    ctx.strokeStyle='rgba(255,211,77,0.85)'; ctx.lineWidth=3;
+    ctx.beginPath(); ctx.arc(W*0.5,H*0.16,H*0.11,0,Math.PI*2); ctx.stroke();
+    // ground + hero silhouette
+    ctx.fillStyle='#04120e'; ctx.fillRect(0,H*0.82,W,H*0.18);
+    ctx.fillStyle='#000';
+    ctx.beginPath(); ctx.ellipse(W*0.5,H*0.90,W*0.012,H*0.045,0,0,Math.PI*2); ctx.fill();
+    ctx.strokeStyle='rgba(45,230,200,0.9)'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(W*0.512,H*0.88); ctx.lineTo(W*0.53,H*0.84); ctx.stroke();
+    ctx.font='900 34px Georgia, serif'; ctx.textAlign='left'; ctx.fillStyle='#eafff8';
+    ctx.fillText('AURELIA DRIFT', 28, H-28);
+    return;
+  }
   if (ui.screen === 'title') {
     drawTitle(ctx, G, ui, W, H, mouse);
     if (ui.showHelp) drawHelp(ctx, W, H);
