@@ -560,10 +560,10 @@ function drawHelp(ctx, W, H) {
 function drawTitle(ctx, G, ui, W, H, mouse) {
   drawDiorama(ctx, W, H);
   const grad = ctx.createLinearGradient(0, 0, 0, H);
-  grad.addColorStop(0, 'rgba(1,10,14,0.72)');
-  grad.addColorStop(0.45, 'rgba(2,26,30,0.34)');
-  grad.addColorStop(0.78, 'rgba(3,34,36,0.42)');
-  grad.addColorStop(1, 'rgba(1,8,12,0.86)');
+  grad.addColorStop(0, 'rgba(1,10,14,0.18)');
+  grad.addColorStop(0.45, 'rgba(2,26,30,0.10)');
+  grad.addColorStop(0.78, 'rgba(3,34,36,0.14)');
+  grad.addColorStop(1, 'rgba(1,8,12,0.30)');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, W, H);
   const aura = ctx.createRadialGradient(W / 2, H * 0.42, 30, W / 2, H * 0.42, W * 0.52);
